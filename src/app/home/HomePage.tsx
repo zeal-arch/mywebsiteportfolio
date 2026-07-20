@@ -6,6 +6,7 @@ import { DynaPuff } from "next/font/google";
 import { Highlighter } from "@/components/ui/highlighter";
 import { ContactModal } from "@/components/ui/contact-modal";
 import { ArrowUpRight } from "lucide-react";
+import { SOCIAL_LINKS } from "@/app/contact/contact";
 
 const dynaPuff = DynaPuff({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
@@ -49,7 +50,7 @@ export default function HomePage() {
 
       <footer className="w-full pb-32 px-6 md:px-12 lg:px-24 max-w-7xl mx-auto flex justify-start gap-x-6 relative z-20 shrink-0">
         <a
-          href="https://github.com/zeal-arch"
+          href={SOCIAL_LINKS.github}
           target="_blank"
           rel="noopener noreferrer"
           className={`text-foreground/60 hover:text-(--primary-blue) text-sm tracking-[0.08em] uppercase transition-colors duration-400 flex items-center gap-2`}
@@ -71,7 +72,7 @@ export default function HomePage() {
           GITHUB
         </a>
         <a
-          href="https://www.linkedin.com/in/zealous-sebastian-643a4225b/"
+          href={SOCIAL_LINKS.linkedin}
           target="_blank"
           rel="noopener noreferrer"
           className={`text-foreground/60 hover:text-(--primary-blue) text-sm tracking-[0.08em] uppercase transition-colors duration-400 flex items-center gap-2`}

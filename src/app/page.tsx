@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Zealous Sebastian — Full-Stack Developer",
     description:
-      "Portfolio of Zealous Sebastian, a full-stack developer building software that feels as good as it works.",
+      "meow meow",
     url: "https://zealoussebastian.me",
   },
 };
