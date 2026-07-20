@@ -4,7 +4,7 @@ import HomePage from "@/app/home/HomePage";
 export const metadata: Metadata = {
   title: "Zealous Sebastian",
   description:
-    "meow mewo",
+    "meow meow",
   openGraph: {
     title: "Zealous Sebastian",
     description:
