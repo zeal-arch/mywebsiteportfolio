@@ -71,7 +71,7 @@ export default function HomePage() {
           GITHUB
         </a>
         <a
-          href="https://linkedin.com/in/zealous-sebastian"
+          href="https://www.linkedin.com/in/zealous-sebastian-643a4225b/"
           target="_blank"
           rel="noopener noreferrer"
           className={`text-foreground/60 hover:text-(--primary-blue) text-sm tracking-[0.08em] uppercase transition-colors duration-400 flex items-center gap-2`}
