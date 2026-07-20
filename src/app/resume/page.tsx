@@ -1,7 +1,18 @@
-"use client";
-
-import React from "react";
+import type { Metadata } from "next";
 import { Briefcase, GraduationCap, Code2, Download } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Resume",
+  description:
+    "Resume of Zealous Sebastian — M.Sc. Computer Science graduate and full-stack developer.",
+  openGraph: {
+    title: "Resume · Zealous Sebastian",
+    description:
+      "Resume of Zealous Sebastian — M.Sc. Computer Science graduate and full-stack developer.",
+    url: "https://zealoussebastian.me/resume",
+  },
+};
+
 
 export default function ResumePage() {
   return (

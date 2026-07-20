@@ -1,36 +1,49 @@
-"use client";
-
-import React from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
 import { DynaPuff } from "next/font/google";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Selected projects by Zealous Sebastian — Vortex, ASCII Studio Editor, and more.",
+  openGraph: {
+    title: "Projects · Zealous Sebastian",
+    description:
+      "Selected projects by Zealous Sebastian — Vortex, ASCII Studio Editor, and more.",
+    url: "https://zealoussebastian.me/projects",
+  },
+};
 
 const dynaPuff = DynaPuff({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
-// This data can be moved to a separate file like we did with the other links!
 const PROJECTS = [
   {
     id: 1,
     title: "Vortex",
-    description: "Download high-quality YouTube videos directly in your browser. Extraction is powered by server-side code, while audio & video stream merging runs purely client-side using WebAssembly FFmpeg (Libav.js) on a sandboxed virtual disk (OPFS).",
+    description:
+      "Download high-quality YouTube videos directly in your browser. Extraction is powered by server-side code, while audio & video stream merging runs purely client-side using WebAssembly FFmpeg (Libav.js) on a sandboxed virtual disk (OPFS).",
     tags: ["Next.js", "TypeScript", "WebAssembly", "FFmpeg"],
     link: "https://canidownload.vercel.app/",
-    image: "/projects/vortex.png"
+    image: "/projects/vortex.png",
   },
   {
     id: 2,
     title: "ASCII Studio Editor",
-    description: "A powerful web-based tool to convert images and live camera feeds into highly customizable ASCII art. Includes live presets like CRT Terminal, Matrix Code, and Halftone Print with granular density and scale controls.",
+    description:
+      "A powerful web-based tool to convert images and live camera feeds into highly customizable ASCII art. Includes live presets like CRT Terminal, Matrix Code, and Halftone Print with granular density and scale controls.",
     tags: ["React", "TypeScript", "Canvas API", "TailwindCSS"],
     link: "https://asciistudioedit.vercel.app/",
-    image: "/projects/ascii.png"
+    image: "/projects/ascii.png",
   },
   {
     id: 3,
     title: "Video Downloader Extension",
-    description: "A robust Chrome Extension for multi-site video extraction. Detects streams and allows downloading of formats up to 4K (VP9/H.264) with built-in audio merging.",
+    description:
+      "A robust Chrome Extension for multi-site video extraction. Detects streams and allows downloading of formats up to 4K (VP9/H.264) with built-in audio merging.",
     tags: ["JavaScript", "Chrome Extension API", "HTML/CSS"],
     link: "https://github.com/zeal-arch/Detector",
-    image: "/projects/detector.png"
-  }
+    image: "/projects/detector.png",
+  },
 ];
 
 export default function ProjectsPage() {
@@ -40,11 +53,11 @@ export default function ProjectsPage() {
         <h1 className={`${dynaPuff.className} text-4xl md:text-5xl text-(--primary-blue) mb-12 tracking-tight`}>
           Selected Projects
         </h1>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           {PROJECTS.map((project) => (
-            <a 
-              key={project.id} 
+            <a
+              key={project.id}
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
@@ -52,20 +65,17 @@ export default function ProjectsPage() {
             >
               {project.image && (
                 <div className="w-full aspect-[16/9] bg-black/5 dark:bg-white/5 relative border-b border-(--primary-blue)/10">
-                  <img 
-                    src={project.image} 
+                  <Image
+                    src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      // Fallback if image is missing
-                      (e.target as HTMLImageElement).style.display = 'none';
-                      (e.target as HTMLImageElement).parentElement!.classList.add('flex', 'items-center', 'justify-center');
-                      (e.target as HTMLImageElement).parentElement!.innerHTML = '<span class="text-sm text-foreground/40 font-medium tracking-wide">IMAGE NOT FOUND</span>';
-                    }}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                    loading="lazy"
                   />
                 </div>
               )}
-              
+
               <div className="flex flex-col flex-1 p-6 sm:p-8">
                 <h2 className="text-2xl font-semibold text-foreground mb-3">
                   {project.title}
@@ -73,10 +83,10 @@ export default function ProjectsPage() {
                 <p className="text-foreground/70 text-[15px] leading-relaxed mb-8 flex-1">
                   {project.description}
                 </p>
-                
+
                 <div className="flex flex-wrap gap-2 mt-auto">
-                  {project.tags.map(tag => (
-                    <span 
+                  {project.tags.map((tag) => (
+                    <span
                       key={tag}
                       className="px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-semibold tracking-wide uppercase"
                     >

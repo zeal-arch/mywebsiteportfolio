@@ -302,9 +302,12 @@ function BottomCatCanvas() {
       <Canvas
         orthographic
         shadows={false}
-        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+        gl={{ antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" }}
         camera={{ position: [0, 0, 5.5], zoom: 54.3, near: -100, far: 200 }}
-        style={{ background: "transparent" }}
+        style={{ background: "transparent", pointerEvents: "none" }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0); // fully transparent clear
+        }}
       >
         <ambientLight intensity={1.4} color="#fff8f0" />
         <directionalLight position={[5, 8, 4]} intensity={1.8} color="#ffffff" />

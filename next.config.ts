@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   reactCompiler: {
     compilationMode: "annotation",
   },
+
+  // Optimise local images: serve WebP/AVIF automatically
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // Add external domains here if you ever use remote images, e.g.:
+    // domains: ["example.com"],
+  },
 };
 
 export default nextConfig;

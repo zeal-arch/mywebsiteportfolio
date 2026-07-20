@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DynaPuff } from "next/font/google";
 import { Highlighter } from "@/components/ui/highlighter";
 import { ContactModal } from "@/components/ui/contact-modal";
+import { ArrowUpRight } from "lucide-react";
 
 const dynaPuff = DynaPuff({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
@@ -38,8 +39,8 @@ export default function HomePage() {
               <Link href="/projects" className="btn-primary whitespace-nowrap">
                 VIEW PROJECTS
               </Link>
-              <button onClick={() => setIsModalOpen(true)} className="btn-secondary whitespace-nowrap cursor-pointer outline-none">
-                LET&apos;S TALK <span>↗</span>
+              <button onClick={() => setIsModalOpen(true)} className="btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer outline-none">
+                LET&apos;S TALK <ArrowUpRight size={16} />
               </button>
             </div>
           </div>
@@ -70,7 +71,7 @@ export default function HomePage() {
           GITHUB
         </a>
         <a
-          href="https://github.com/zeal-arch"
+          href="https://linkedin.com/in/zealous-sebastian"
           target="_blank"
           rel="noopener noreferrer"
           className={`text-foreground/60 hover:text-(--primary-blue) text-sm tracking-[0.08em] uppercase transition-colors duration-400 flex items-center gap-2`}
