@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<!-- ===================================================== -->
+<!-- 08-particles.svg -->
+<!-- Premium Atmospheric Dust -->
+<!-- ===================================================== -->
+
+<g id="theme-particles">
+
+  <!-- ============================== -->
+  <!-- DAY PARTICLES                  -->
+  <!-- ============================== -->
+
+  <g
+    id="theme-particles-day"
+    fill="#FFFFFF"
+    opacity=".42">
+
+    <!-- left -->
+
+    <circle cx="88" cy="74" r=".45" />
+    <circle cx="106" cy="92" r=".55" />
+    <circle cx="126" cy="116" r=".40" />
+    <circle cx="148" cy="66" r=".60" />
+    <circle cx="164" cy="96" r=".45" />
+
+    <!-- around sun -->
+
+    <circle cx="176" cy="82" r=".35" />
+    <circle cx="184" cy="118" r=".45" />
+    <circle cx="194" cy="66" r=".50" />
+    <circle cx="208" cy="92" r=".45" />
+    <circle cx="218" cy="134" r=".40" />
+
+    <!-- center -->
+
+    <circle cx="248" cy="60" r=".55" />
+    <circle cx="262" cy="102" r=".40" />
+    <circle cx="278" cy="84" r=".55" />
+    <circle cx="294" cy="122" r=".45" />
+    <circle cx="312" cy="70" r=".40" />
+    <circle cx="326" cy="98" r=".50" />
+    <circle cx="346" cy="58" r=".45" />
+    <circle cx="364" cy="110" r=".60" />
+
+    <!-- right -->
+
+    <circle cx="388" cy="72" r=".45" />
+    <circle cx="406" cy="92" r=".55" />
+    <circle cx="426" cy="62" r=".40" />
+    <circle cx="444" cy="116" r=".60" />
+    <circle cx="462" cy="82" r=".45" />
+    <circle cx="482" cy="64" r=".55" />
+    <circle cx="504" cy="102" r=".45" />
+    <circle cx="526" cy="84" r=".40" />
+
+    <!-- horizon haze -->
+
+    <circle cx="148" cy="162" r=".60" />
+    <circle cx="214" cy="170" r=".50" />
+    <circle cx="286" cy="176" r=".55" />
+    <circle cx="366" cy="166" r=".45" />
+    <circle cx="442" cy="174" r=".60" />
+
+  </g>
+
+  <!-- ============================== -->
+  <!-- NIGHT PARTICLES                -->
+  <!-- ============================== -->
+
+  <g
+    id="theme-particles-night"
+    fill="#FFF2C7"
+    opacity="0">
+
+    <circle cx="82" cy="56" r=".55" />
+    <circle cx="102" cy="94" r=".45" />
+    <circle cx="126" cy="70" r=".60" />
+    <circle cx="146" cy="118" r=".45" />
+    <circle cx="168" cy="82" r=".55" />
+
+    <circle cx="194" cy="54" r=".40" />
+    <circle cx="212" cy="104" r=".55" />
+    <circle cx="234" cy="74" r=".45" />
+    <circle cx="254" cy="126" r=".60" />
+
+    <circle cx="282" cy="58" r=".55" />
+    <circle cx="302" cy="96" r=".45" />
+    <circle cx="322" cy="74" r=".60" />
+    <circle cx="346" cy="122" r=".45" />
+
+    <circle cx="372" cy="64" r=".55" />
+    <circle cx="394" cy="98" r=".45" />
+    <circle cx="416" cy="76" r=".60" />
+    <circle cx="438" cy="114" r=".45" />
+
+    <circle cx="462" cy="62" r=".55" />
+    <circle cx="486" cy="92" r=".45" />
+    <circle cx="506" cy="68" r=".60" />
+    <circle cx="528" cy="106" r=".45" />
+
+    <circle cx="552" cy="82" r=".55" />
+
+  </g>
+
+</g>
+</svg>

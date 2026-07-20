@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<g
+  id="theme-birds"
+  fill="none"
+  stroke="#EEF6FB"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  opacity="0.72"
+>
+
+  <!-- Main Bird -->
+  <path
+    id="theme-bird-1"
+    d="
+      M286 103
+      Q294 96 302 103
+      Q310 96 318 103
+    "
+  />
+
+  <!-- Right Bird -->
+  <path
+    id="theme-bird-2"
+    d="
+      M332 84
+      Q338 79 344 84
+      Q350 79 356 84
+    "
+    opacity=".85"
+  />
+
+  <!-- Left Bird -->
+  <path
+    id="theme-bird-3"
+    d="
+      M236 118
+      Q241 114 246 118
+      Q251 114 256 118
+    "
+    opacity=".65"
+  />
+
+</g>
+</svg>

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<!-- ===================================================== -->
+<!-- 11-shooting-star.svg                                  -->
+<!-- Premium Shooting Star                                 -->
+<!-- ===================================================== -->
+
+<defs>
+
+  <!-- Main Tail -->
+
+  <linearGradient
+    id="theme-shooting-star-tail"
+    x1="0%"
+    y1="50%"
+    x2="100%"
+    y2="50%">
+
+    <stop
+      offset="0%"
+      stop-color="#FFF3C8"
+      stop-opacity="0" />
+
+    <stop
+      offset="55%"
+      stop-color="#FFF3C8"
+      stop-opacity=".28" />
+
+    <stop
+      offset="82%"
+      stop-color="#FFF8E6"
+      stop-opacity=".78" />
+
+    <stop
+      offset="100%"
+      stop-color="#FFFFFF"
+      stop-opacity="1" />
+
+  </linearGradient>
+
+  <!-- Head Glow -->
+
+  <filter
+    id="theme-shooting-star-glow"
+    x="-300%"
+    y="-300%"
+    width="700%"
+    height="700%">
+
+    <feGaussianBlur
+      stdDeviation="3.4"
+      result="blur" />
+
+    <feMerge>
+
+      <feMergeNode in="blur" />
+
+      <feMergeNode in="SourceGraphic" />
+
+    </feMerge>
+
+  </filter>
+
+</defs>
+
+<!-- ===================================================== -->
+<!-- Shooting Star                                         -->
+<!-- ===================================================== -->
+
+<g
+  id="theme-shooting-star"
+  opacity="0"
+  transform="translate(438 108)">
+
+  <!-- Long soft trail -->
+
+  <line
+    x1="-88"
+    y1="46"
+    x2="0"
+    y2="0"
+    stroke="url(#theme-shooting-star-tail)"
+    stroke-width="2.2"
+    stroke-linecap="round" />
+
+  <!-- Secondary glow -->
+
+  <line
+    x1="-76"
+    y1="40"
+    x2="-6"
+    y2="4"
+    stroke="#FFF8D8"
+    stroke-width=".9"
+    opacity=".25"
+    stroke-linecap="round" />
+
+  <!-- Head -->
+
+  <g
+    filter="url(#theme-shooting-star-glow)">
+
+    <circle
+      cx="0"
+      cy="0"
+      r="3.4"
+      fill="#FFFDF8" />
+
+    <circle
+      cx="0"
+      cy="0"
+      r="1.5"
+      fill="#FFFFFF" />
+
+  </g>
+
+</g>
+</svg>

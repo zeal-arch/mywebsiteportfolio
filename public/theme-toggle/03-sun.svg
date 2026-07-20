@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+<!-- ===================================================== -->
+<!-- 03-sun.svg -->
+<!-- ===================================================== -->
+
+<defs>
+
+<radialGradient
+id="theme-sun-core-gradient"
+cx="38%"
+cy="32%"
+r="68%">
+
+<stop offset="0%" stop-color="#FFFCE7"/>
+<stop offset="40%" stop-color="#FFE18A"/>
+<stop offset="78%" stop-color="#FFD36A"/>
+<stop offset="100%" stop-color="#F4B648"/>
+
+</radialGradient>
+
+<radialGradient
+id="theme-sun-glow-gradient"
+cx="50%"
+cy="50%"
+r="50%">
+
+<stop offset="0%" stop-color="#FFF6D2" stop-opacity=".95"/>
+<stop offset="45%" stop-color="#FFEAA7" stop-opacity=".42"/>
+<stop offset="100%" stop-color="#FFEAA7" stop-opacity="0"/>
+
+</radialGradient>
+
+<filter
+id="theme-sun-glow"
+
+x="-80%"
+y="-80%"
+
+width="260%"
+height="260%">
+
+<feGaussianBlur
+stdDeviation="8"/>
+
+</filter>
+
+<filter
+id="theme-sun-core-shadow"
+
+x="-40%"
+y="-40%"
+
+width="180%"
+height="180%">
+
+<feDropShadow
+
+dx="0"
+
+dy="1.5"
+
+stdDeviation="2"
+
+flood-color="#F3B847"
+
+flood-opacity=".35"/>
+
+</filter>
+
+</defs>
+
+<g
+id="theme-sun"
+
+transform="translate(206 136)">
+
+<!-- ===================================================== -->
+<!-- GLOW -->
+<!-- ===================================================== -->
+
+<circle
+
+id="theme-sun-glow"
+
+r="84"
+
+fill="url(#theme-sun-glow-gradient)"
+
+filter="url(#theme-sun-glow)"
+
+opacity=".95"/>
+
+<!-- ===================================================== -->
+<!-- RAYS -->
+<!-- ===================================================== -->
+
+<g
+
+id="theme-sun-rays"
+
+stroke="#FFE08D"
+
+stroke-width="2.2"
+
+stroke-linecap="round"
+
+opacity=".58">
+
+<line x1="0" y1="-46" x2="0" y2="-60"/>
+<line x1="0" y1="46" x2="0" y2="60"/>
+
+<line x1="-46" y1="0" x2="-60" y2="0"/>
+<line x1="46" y1="0" x2="60" y2="0"/>
+
+<line x1="33" y1="33" x2="44" y2="44"/>
+<line x1="-33" y1="-33" x2="-44" y2="-44"/>
+
+<line x1="-33" y1="33" x2="-44" y2="44"/>
+<line x1="33" y1="-33" x2="44" y2="-44"/>
+
+<line x1="17" y1="-43" x2="22" y2="-54"/>
+<line x1="-17" y1="-43" x2="-22" y2="-54"/>
+
+<line x1="17" y1="43" x2="22" y2="54"/>
+<line x1="-17" y1="43" x2="-22" y2="54"/>
+
+<line x1="43" y1="17" x2="54" y2="22"/>
+<line x1="-43" y1="17" x2="-54" y2="22"/>
+
+<line x1="43" y1="-17" x2="54" y2="-22"/>
+<line x1="-43" y1="-17" x2="-54" y2="-22"/>
+
+</g>
+
+<!-- ===================================================== -->
+<!-- SUN -->
+<!-- ===================================================== -->
+
+<g
+
+id="theme-sun-core"
+
+filter="url(#theme-sun-core-shadow)">
+
+<circle
+
+r="35"
+
+fill="url(#theme-sun-core-gradient)"/>
+
+<!-- rim -->
+
+<circle
+
+r="35"
+
+fill="none"
+
+stroke="#FFF5D8"
+
+stroke-width="1"
+
+opacity=".55"/>
+
+<!-- highlight -->
+
+<ellipse
+
+cx="-10"
+
+cy="-12"
+
+rx="12"
+
+ry="8"
+
+fill="#FFFFFF"
+
+opacity=".32"
+
+transform="rotate(-25)"/>
+
+<!-- highlight -->
+
+<ellipse
+
+cx="-16"
+
+cy="-18"
+
+rx="5"
+
+ry="3"
+
+fill="#FFFFFF"
+
+opacity=".55"
+
+transform="rotate(-25)"/>
+
+<!-- warm center -->
+
+<circle
+
+r="16"
+
+fill="#FFF7CC"
+
+opacity=".20"/>
+
+</g>
+
+</g>
+</svg>
