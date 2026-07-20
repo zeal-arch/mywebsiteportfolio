@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./style/globals.css";
 import { Inter, IBM_Plex_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -62,6 +64,8 @@ export default function RootLayout({
               position:fixed rendering is never accidentally clipped. */}
           {<Mascot />}
         </ThemeProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
