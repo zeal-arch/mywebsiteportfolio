@@ -137,11 +137,18 @@ export default function ResumePage() {
               <h2 className="text-xl font-semibold text-foreground">Skills</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pl-2">
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pl-2">
+              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-3">
                 <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Technical</h3>
                 <div className="flex flex-wrap gap-2">
-                  {["JavaScript", "TypeScript", "React TSX/JSX", "Tailwind CSS", "HTML", "Shell Scripting", "GSAP", "MongoDB", "MySQL", "PostgreSQL", "three.js", "Python", "Java"].map((skill) => (
+                  {[
+                    "JavaScript", "TypeScript", "React TSX/JSX", "Next.js", "Node.js",
+                    "HTML", "CSS", "Tailwind CSS", "Material UI (MUI)", "Radix UI", "Framer Motion", "GSAP", 
+                    "three.js", "React Three Fiber", "Python", "Java", "C", "C++", 
+                    "Shell Scripting", "SQL", "MySQL", "PostgreSQL", "MongoDB", 
+                    "Supabase", "AWS (S3)", "Cloudflare", "Cloudinary", "WebSockets", "REST APIs", 
+                    "Zod", "React Hook Form", "SWR", "Zustand", "Vite", "Playwright", "Puppeteer", "FFmpeg", "Git", "Azure"
+                  ].map((skill) => (
                     <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
                       {skill}
                     </span>
