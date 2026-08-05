@@ -2,11 +2,15 @@ import * as THREE from "three";
 
 // Per-state movement profile. States absent here don't move (velocity decays to 0).
 const PROFILE: Record<string, { max: number; damp: number }> = {
-  run:    { max: 3.8,  damp: 6.5 },  // normal cursor-following run
+  sprint: { max: 15.0, damp: 8.0 },  // super fast sprinting!
+  run:    { max: 6.2,  damp: 6.5 },  // fast running
   zoomies:{ max: 5.5,  damp: 5.0 },  // full-speed burst, smooth acceleration
-  walk:   { max: 1.1,  damp: 6.0 },  // matches walk cycle stride
+  trot:   { max: 3.0,  damp: 6.0 },  // jogging / medium speed
+  walk:   { max: 1.4,  damp: 6.0 },  // lazy walking
   stalk:  { max: 0.5,  damp: 4.0 },  // slow creep
   pounce: { max: 5.5,  damp: 12.0 }, // explosive lunge
+  turn:   { max: 0.0,  damp: 8.0 },  // No physics movement! The animation handles the visual translation.
+  startled: { max: 0.0, damp: 10.0 }, // Stay in place while playing jump animation
 };
 
 export class CatFollow {
@@ -17,11 +21,16 @@ export class CatFollow {
 
   setSpeedScale(s: number) { this.speedScale = Math.max(0.1, Math.min(1, s)); }
 
-  update(delta: number, target: number, state: string, _stateAge: number, limit: number) {
+  update(delta: number, target: number, state: string, stateAge: number, limit: number) {
     const distance = target - this.x;
     const profile  = PROFILE[state];
     const max      = profile ? profile.max * this.speedScale : 0;
-    const desired  = profile
+    
+    // Only accelerate if the target is in the direction we are facing, or very close (to allow micro-corrections).
+    // If the target is behind us, we brake to a halt (desired = 0) and wait for the turn animation.
+    const isTargetInFront = Math.sign(distance) === Math.sign(this.facing) || Math.abs(distance) < 0.1;
+    
+    const desired  = (profile && isTargetInFront)
       ? THREE.MathUtils.clamp(distance * 2.2, -max, max)
       : 0;
       
@@ -29,7 +38,14 @@ export class CatFollow {
     this.velocity = THREE.MathUtils.damp(this.velocity, desired, dampRate, delta);
     
     // Apply velocity and clamp to screen bounds
-    const nextX = this.x + this.velocity * delta;
+    let nextX = this.x + this.velocity * delta;
+    
+    // Anti-overshoot: if we cross the target this frame, stop exactly at the target
+    if (isTargetInFront && Math.sign(target - this.x) !== Math.sign(target - nextX) && Math.abs(distance) < 0.5) {
+      nextX = target;
+      this.velocity = 0;
+    }
+    
     this.x = THREE.MathUtils.clamp(nextX, -limit, limit);
     
     // If we hit the wall, instantly kill velocity to prevent "sliding in place"
@@ -37,14 +53,9 @@ export class CatFollow {
       this.velocity = 0;
     }
 
-    // Face the direction of physical travel (velocity).
-    // Using a tiny threshold (0.05) ensures the cat flips its body direction the
-    // exact moment it actually starts moving the other way, preventing moonwalking.
-    // The physical deceleration of the velocity naturally dampens the turnaround
-    // so the cat doesn't snap instantly when the cursor crosses over it.
-    if (Math.abs(this.velocity) > 0.05) {
-      this.facing = Math.sign(this.velocity);
-    }
+    // We no longer automatically flip this.facing based on velocity.
+    // The facing direction is now strictly managed by the U-turn animation logic in WalkingCat.tsx.
+    // This prevents the cat from instantly "shifting" its whole body before an animation plays.
 
     return { distance };
   }

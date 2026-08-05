@@ -14,7 +14,7 @@ export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="flex-1 flex flex-col w-full h-[100dvh] overflow-hidden">
+    <div className="flex-1 flex flex-col w-full h-[100dvh] overflow-hidden select-none">
       <main className="flex-1 flex items-center px-6 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-24 md:pt-0">
         <div className="flex flex-col items-start text-left">
           <h1

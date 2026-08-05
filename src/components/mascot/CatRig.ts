@@ -29,20 +29,24 @@ export function discoverCatRig(root: THREE.Object3D): CatRig {
     if ((node as THREE.Bone).isBone) bones.push(node as THREE.Bone);
   });
 
-  // GLB uses Rig* naming convention (e.g. RigHead_029, RigSpine1_021)
-  const named = (part: string) => bones.find((b) => b.name.includes(part));
+  // GLB uses standard UE/FBX bone naming conventions (e.g. head, Spine_1, ear_01_l_JNT)
+  const named = (part: string) => bones.find((b) => b.name === part || b.name.includes(part));
   const series = (re: RegExp) =>
-    bones.filter((b) => re.test(b.name)).sort((a, b) => a.name.localeCompare(b.name));
+    bones.filter((b) => re.test(b.name)).sort((a, b) => {
+      const numA = parseInt(a.name.match(/\d+/)?.join("") || "0", 10);
+      const numB = parseInt(b.name.match(/\d+/)?.join("") || "0", 10);
+      return numA - numB;
+    });
 
   const rig: CatRig = {
-    spine: series(/^RigSpine\d/),
-    tail:  series(/^RigTail\d/).slice(0, 6),
-    neck:  named("RigNeck1_"),
-    head:  named("RigHead_"),
-    jaw:   named("RigJaw1_"),
-    eyes:  [named("RigLEye1_"), named("RigREye1_")].filter(Boolean) as THREE.Bone[],
-    lids:  [named("RigLEyelid1_"), named("RigREyelid1_")].filter(Boolean) as THREE.Bone[],
-    ears:  [named("RigLEar1_"), named("RigREar1_")].filter(Boolean) as THREE.Bone[],
+    spine: series(/^Spine_\d/),
+    tail:  series(/^Tail_\d/).slice(0, 6),
+    neck:  named("neck_01"),
+    head:  named("head"),
+    jaw:   named("jaw_JNT"),
+    eyes:  [named("eyeBall_l_JNT"), named("eyeBall_r_JNT")].filter(Boolean) as THREE.Bone[],
+    lids:  [named("eyelid_up_01_l_JNT"), named("eyelid_up_01_r_JNT")].filter(Boolean) as THREE.Bone[],
+    ears:  [named("ear_01_l_JNT"), named("ear_01_r_JNT")].filter(Boolean) as THREE.Bone[],
   };
   cache.set(root, rig);
   return rig;
