@@ -55,7 +55,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className={`${ibmPlexSans.className} relative min-h-screen flex flex-col overflow-x-hidden`}>
+          <div className={`${ibmPlexSans.className} relative isolate min-h-screen flex flex-col overflow-x-hidden`}>
             <div className="noise-bg" />
             <Navbar />
             {children}
