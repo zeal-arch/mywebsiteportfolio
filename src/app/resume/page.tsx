@@ -261,6 +261,8 @@ export default function ResumePage() {
                   <li>• MICE (Manipal Institute of Computer Science) — C & C++ — November 2019</li>
                 </ul>
               </div>
+            </div>
+          </section>
         </div>
       </main>
     </>
