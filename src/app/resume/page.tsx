@@ -147,7 +147,7 @@ export default function ResumePage() {
                 <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
                   <h3 className="text-lg font-medium text-foreground">M.Sc. Computer Science</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">Aug 2024 – July 2025</span>
+                  <span className="text-sm font-medium text-(--primary-blue)/80">Aug 2024 – July 2026</span>
                 </div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
                   <h4 className="text-sm text-foreground/75 mb-2">Kristu Jayanti (Deemed to be University), Bengaluru</h4>
@@ -244,7 +244,7 @@ export default function ResumePage() {
                 <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">AI & ML</h3>
                 <div className="flex flex-wrap gap-2">
                   {[
-                    "Machine Learning", "NLP", "LLMs", "Generative AI", "Agentic AI", "Prompt Engineering", "Neural Networks", "AI System Design"
+                    "Agentic AI", "Prompt Engineering"
                   ].map((skill) => (
                     <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
                       {skill}
