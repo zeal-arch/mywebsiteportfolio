@@ -49,9 +49,9 @@ export class CatBehaviour {
   private pounceArmed = true;
   private catchUntil = 0;
 
-  private sitAt = 6 + Math.random() * 4;
-  private playtailAt = this.sitAt + 5 + Math.random() * 4;
-  private sleepAt = this.playtailAt + 4 + Math.random() * 4;
+  private sitAt = 25 + Math.random() * 10;
+  private playtailAt = this.sitAt + 18 + Math.random() * 8;
+  private sleepAt = this.playtailAt + 30 + Math.random() * 15;
 
   private arousal = 0;
   private hyperSince = 0;

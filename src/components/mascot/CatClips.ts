@@ -19,7 +19,7 @@ const C_WALK_NORMAL = "CAT_WALK_NEUTRAL_SPEEDNORMAL_LOOP_L";
 const C_TROT_NORMAL = "CAT_TROT_NEUTRAL_NORMAL_LOOP_R";
 const C_TROT_SLOW = "CAT_TROT_NEUTRAL_SLOW_LOOP_03";
 const C_RUN = "CAT_RUN_NEUTRAK_NORMAL_LOOP_FL";
-const C_SIT = "CAT_Sit_Idle";
+export const C_SIT = "CAT_Sit_Idle";
 const C_SIT2 = "CAT_Sit_Idle02";
 const C_SLEEP = "CAT_SitBalled_Idle";
 const C_SLEEP_LONG = "CAT_SitBalled_Idle";
@@ -33,7 +33,7 @@ const C_TAIL_IDLE_A = "CAT_Tail02_Idle";
 const C_TAIL_IDLE_B = "CAT_Tail03_Idle";
 const C_TAIL_IDLE_C = "CAT_Tail05_Idle";
 const C_SIT_WATCH = "CAT_SitWatchingAround_Idle";
-export const C_SIT_BALLED = "CAT_SitBalled_Idle";
+const C_SIT_BALLED = "CAT_SitBalled_Idle";
 const C_SIT_BALLED_WATCH = "CAT_SitBalledWatchAround_Idle";
 const C_INJURED_NORMAL = "CAT_InjuredToNormal";
 
@@ -91,17 +91,22 @@ const C_STAND_HUNTING_FLY = "CAT_StandHuntingFly_Idle";
 const C_STAND_SMELL_CURIOUS = "CAT_StandSmellCurious_Idle";
 const C_STAND_STRETCH = "CAT_StandStretch_Idle";
 
-export const PLAY_ABOVE_STAND_CLIPS = [
-  C_STAND_HUNTING_FLY,
+export const IDLE_PERSONALITY_STAND_CLIPS = [
+  C_STAND_IDLE,
   C_STAND_SMELL_CURIOUS,
-  C_STAND_STRETCH,
   C_TAIL_IDLE_A,
+  C_STAND_HUNTING_FLY,
+  C_STAND_STRETCH,
+  C_TAIL_IDLE_B,
+  C_SCRATCH_NECK,
 ] as const;
 
-export const PLAY_ABOVE_SIT_CLIPS = [
+export const IDLE_PERSONALITY_SIT_CLIPS = [
+  C_SIT,
   C_SIT_WATCH,
   C_CLEAN_FACE,
   C_TAIL_IDLE_C,
+  C_SIT2,
 ] as const;
 
 // ── PERCH (when cat reaches and lingers at screen edge) ──────────────────────
@@ -114,7 +119,7 @@ const C_PERCH_FWD_IDLE = "CAT_Perch_Forward_Idle";
 // All other heavy idle variants, grooming, play, and reaction clips load lazily on-demand.
 export const PRELOAD_CLIPS: string[] = [
   C_STAND_IDLE,
-  C_SIT_BALLED,
+  C_SIT,
   C_WALK_NORMAL,
   C_WALK_SLOW,
   C_TROT_NORMAL,
@@ -240,7 +245,7 @@ export function pickClip(
   }
 
   if (state === "sit") {
-    return C_SIT_BALLED;
+    return C_SIT;
   }
 
   // Idle state (cat standing still waiting for cursor movement)

@@ -140,13 +140,7 @@ export function applyProceduralMotion(input: ProceduralInput) {
     }
   });
 
-  // ── SPINE POSTURE (Breathing / Subtle Lean) ─────────────────────────────────
-  if (state === "sleep" || state === "groom") {
-    // Gentle rhythmic chest rise/fall — NO destructive static offsets!
-    const breath = Math.sin(time * 1.5) * 0.012 * w;
-    rig.spine.forEach((bone, i) => rotate(bone, breath * (i + 1), 0, 0));
-  }
-
+  // ── SPINE POSTURE (Frotting Lean) ───────────────────────────────────────────
   if (state === "frot") {
     // Cat arches slightly toward the wall when rubbing
     const wallLean = (frotSide === "left" ? -1 : 1) * 0.04;

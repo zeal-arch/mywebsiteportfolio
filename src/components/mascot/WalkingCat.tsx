@@ -52,12 +52,12 @@ import {
   C_SCRATCH_SOFA_IN,
   C_SCRATCH_SOFA_LOOP,
   C_SCRATCH_SOFA_OUT,
-  C_SIT_BALLED,
+  C_SIT,
   C_STAND_IDLE,
   pickClip,
   TURN_CLIPS,
-  PLAY_ABOVE_STAND_CLIPS,
-  PLAY_ABOVE_SIT_CLIPS,
+  IDLE_PERSONALITY_STAND_CLIPS,
+  IDLE_PERSONALITY_SIT_CLIPS,
 } from "./CatClips";
 import { useCatSensors } from "./useCatSensors";
 import { useCatAnimationLoader } from "./useCatAnimationLoader";
@@ -120,11 +120,9 @@ function CatModel({ refs }: { refs: SharedRefs }) {
   // When active, lerps toward ±Math.PI/2 (facing screen); otherwise lerps back to side.
   const screenScratchBaseRotY = useRef(0); // the rotation.y that was active when scratch started
 
-  // Play-above: cycles through playful animations when cursor is high on screen
-  // Index into PLAY_ABOVE_CLIPS, advances every ~6s
-  const playAboveClipIdx = useRef(0);
-  const playAboveNextSwap = useRef(0);
-  const playAboveState = useRef<"wait" | "play">("wait");
+  // Idle personality: cycles through playful animations when standing still or sitting
+  const idleClipIdx = useRef(0);
+  const idleNextSwap = useRef(0);
   const mouseIsHighRef = useRef(false);
 
   // ── One-time setup ──────────────────────────────────────────────────────
@@ -302,24 +300,6 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       loader.ensureClip(`CAT_LookAt${persona.lookDir.charAt(0).toUpperCase() + persona.lookDir.slice(1)}`, mixer);
     }
 
-    // Play-above logic: alternate between "wait" (idle) and "play" (playful animation)
-    if (mouseIsHigh) {
-      if (time > playAboveNextSwap.current) {
-        if (playAboveState.current === "wait") {
-          playAboveState.current = "play";
-          const list = machine.current.current === "sit" ? PLAY_ABOVE_SIT_CLIPS : PLAY_ABOVE_STAND_CLIPS;
-          playAboveClipIdx.current = (playAboveClipIdx.current + 1) % list.length;
-          playAboveNextSwap.current = Infinity; // Block until clip loads to read its exact duration
-        } else {
-          playAboveState.current = "wait";
-          playAboveNextSwap.current = time + 4.0 + Math.random() * 4.0; // Wait 4-8s before next play
-        }
-      }
-    } else {
-      playAboveState.current = "wait";
-      playAboveNextSwap.current = 0;
-    }
-
 
 
     // ── 8. State machine ──────────────────────────────────────────────────
@@ -465,16 +445,34 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       turnDirRef.current
     );
 
-    // When mouse is high, override idle clip with a playAbove animation if in "play" state.
-    const isIdleState = state === "idle" || state === "sit" || state === "curious";
-    const playList = state === "sit" ? PLAY_ABOVE_SIT_CLIPS : PLAY_ABOVE_STAND_CLIPS;
-    const playAboveClip = mouseIsHigh && isIdleState && playAboveState.current === "play"
-      ? playList[playAboveClipIdx.current % playList.length]
+    // ── Idle Personality Cycle ────────────────────────────────────────────
+    // When the cat is standing still or sitting, cycle through rich micro-behaviors
+    // (sniffing icons, swishing tail, hunting imaginary flies, stretching, scratching neck, cleaning face)
+    const isIdleState = (state === "idle" || state === "sit" || state === "curious") && !isMoving;
+    const idleList = state === "sit" ? IDLE_PERSONALITY_SIT_CLIPS : IDLE_PERSONALITY_STAND_CLIPS;
+
+    if (isIdleState) {
+      if (time > idleNextSwap.current) {
+        idleClipIdx.current = (idleClipIdx.current + 1) % idleList.length;
+        const nextClip = idleList[idleClipIdx.current % idleList.length];
+        const act = actionMapRef.current.get(nextClip);
+        const duration = act?.getClip().duration ?? 4.0;
+        const minPlayTime = 3.5;
+        const playTime = duration < minPlayTime ? Math.ceil(minPlayTime / duration) * duration : duration;
+        idleNextSwap.current = time + playTime;
+      }
+    } else {
+      idleClipIdx.current = 0;
+      idleNextSwap.current = time + 4.0 + Math.random() * 2.0;
+    }
+
+    const idlePersonalityClip = isIdleState
+      ? idleList[idleClipIdx.current % idleList.length]
       : null;
 
-    // Special case: frot uses side-specific clip; play overrides idle
+    // Special case: frot uses side-specific clip; idle personality enriches idle/sit
     const targetClip = state === "frot" ? frotClip
-      : playAboveClip ? playAboveClip
+      : idlePersonalityClip ? idlePersonalityClip
         : rawClip;
 
     // Ensure this target clip is loaded (may be on-demand)
@@ -486,19 +484,11 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       ? targetClip
       : (prevClipRef.current && actionMapRef.current.has(prevClipRef.current))
         ? prevClipRef.current
-        : (actionMapRef.current.has(C_STAND_IDLE) ? C_STAND_IDLE : C_SIT_BALLED);
+        : (actionMapRef.current.has(C_STAND_IDLE) ? C_STAND_IDLE : C_SIT);
 
     if (loadedClip && clip !== prevClipRef.current) {
       const act = actionMapRef.current.get(clip);
       if (act) {
-        if (playAboveState.current === "play" && playAboveClip === clip) {
-          // Ensure animations are played entirely by aligning the total play time to a perfect multiple of the loop duration
-          const duration = act.getClip().duration;
-          const minPlayTime = 4.5;
-          const playTime = duration < minPlayTime ? Math.ceil(minPlayTime / duration) * duration : duration;
-          playAboveNextSwap.current = time + playTime;
-        }
-
         const isOneShot = (TURN_CLIPS.includes(clip) ||
           clip.includes("JUMP") ||
           clip.includes("Jump") ||
@@ -561,7 +551,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       if (isMoving && tw > 0 && CLIP_BASE_SPD[name]) {
         const naturalSpeed = CLIP_BASE_SPD[name] * scaleFactor;
         const ts = naturalSpeed > 0 ? spd / naturalSpeed : 1.0;
-        act.timeScale = THREE.MathUtils.clamp(ts, 0.85, 1.25);
+        act.timeScale = THREE.MathUtils.clamp(ts, 0.65, 1.35);
       } else if (tw > 0) {
         if (name === "CAT_StandTurnToTrot180L" || name === "CAT_StandTurnToTrot180R") {
           act.timeScale = 1.2;
