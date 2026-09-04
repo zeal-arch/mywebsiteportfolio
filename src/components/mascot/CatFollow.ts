@@ -34,17 +34,18 @@ export class CatFollow {
       return { distance };
     }
 
-    const isTargetInFront = Math.sign(distance) === Math.sign(this.facing) || Math.abs(distance) < 0.1;
+    const isTargetInFront = Math.sign(distance) === Math.sign(this.facing);
 
-    // Smooth arrival: accelerate towards target, smoothly brake within arrival distance
+    // Smooth arrival: accelerate towards target, smoothly brake within arrival distance.
+    // Cats never slide or moonwalk backward: if target is behind, desired velocity is 0.
     const desired = isTargetInFront
-      ? THREE.MathUtils.clamp(distance * 2.0, -max, max)
+      ? THREE.MathUtils.clamp(distance * 2.5, -max, max)
       : 0;
 
     const dampRate = profile.damp;
     this.velocity = THREE.MathUtils.damp(this.velocity, desired, dampRate, delta);
 
-    if (Math.abs(distance) < 0.04 && Math.abs(this.velocity) < 0.2) {
+    if (Math.abs(distance) < 0.06 && Math.abs(this.velocity) < 0.25) {
       this.velocity = 0;
       this.x = target;
     } else {

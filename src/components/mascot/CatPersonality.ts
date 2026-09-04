@@ -370,9 +370,9 @@ export class CatPersonality {
         this.phantomTargetX = null;
       }
 
-      // Trigger a new autonomous action
-      if (!this.autonomousAction && time > this.nextAutonomousCheck && catState === "idle") {
-        this.nextAutonomousCheck = time + 5 + Math.random() * 10;
+      // Trigger a new autonomous action only when user is genuinely idle (no mouse activity for 6+ seconds)
+      if (!this.autonomousAction && time > this.nextAutonomousCheck && catState === "idle" && idleFor > 6.0) {
+        this.nextAutonomousCheck = time + 15 + Math.random() * 20;
 
         const r = Math.random();
         if (r < 0.20) {

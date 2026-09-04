@@ -189,22 +189,22 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     follow.current.setSpeedScale(scaleFactor);
 
     // ── 1. Cursor damping ─────────────────────────────────────────────────
-    // Smoothly damp cursor X and Y for head look-at IK tracking.
+    // Smoothly and responsively damp cursor X and Y for head look-at IK tracking and locomotion.
     // (Movement freeze when mouse is high is handled by effectiveTargetX below).
-    dampedCursorX.current = THREE.MathUtils.damp(dampedCursorX.current, cursorX.current, 3.5, d);
-    dampedCursorY.current = THREE.MathUtils.damp(dampedCursorY.current, cursorY.current, 3.5, d);
+    dampedCursorX.current = THREE.MathUtils.damp(dampedCursorX.current, cursorX.current, 8.5, d);
+    dampedCursorY.current = THREE.MathUtils.damp(dampedCursorY.current, cursorY.current, 8.5, d);
 
     const target = THREE.MathUtils.clamp(dampedCursorX.current * wall, -lim, lim);
     const distance = target - follow.current.x;
     const idleForRaw = (performance.now() - lastMove.current) / 1000;
 
     // ── Mouse-high detection ─────────────────────────────────────────────────────
-    // When cursor is above the bottom 30% of the screen, cat freezes and idles.
+    // When cursor is in the upper half of the screen, cat freezes locomotion and idles/plays above.
     // It still tracks the cursor left/right with head/ears, but won't walk.
     // mouseScreenY: 0.0 = top of screen, 1.0 = bottom of screen.
-    // Interactive zone = bottom 30% (mouseScreenY > 0.70).
-    // Hysteresis band (0.68 / 0.72) prevents threshold jitter.
-    const mouseIsHighRaw = mouseScreenY.current < (mouseIsHighRef.current ? 0.72 : 0.68);
+    // Interactive zone = bottom 50% (mouseScreenY > 0.50), covering footer links, buttons, and cards.
+    // Hysteresis band (0.48 / 0.55) prevents threshold jitter.
+    const mouseIsHighRaw = mouseScreenY.current < (mouseIsHighRef.current ? 0.55 : 0.48);
     mouseIsHighRef.current = mouseIsHighRaw;
     const mouseIsHigh = mouseIsHighRaw;
     const idleFor = idleForRaw;
