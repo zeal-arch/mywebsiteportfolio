@@ -86,7 +86,7 @@ export class CatBehaviour {
     this.lastTime = input.time;
 
     // 1. U-turn
-    const canTurn = ["idle", "walk", "trot", "run", "sprint", "turn"].includes(input.current);
+    const canTurn = ["idle", "walk", "trot", "run", "sprint", "turn", "sit", "sleep", "playtail"].includes(input.current);
     if (input.needsTurn && input.time > this.turnCooldown && canTurn) {
       // Spike excitement when the cat is forced to turn around
       this.excitement = Math.min(1.0, this.excitement + 0.35);
@@ -140,12 +140,12 @@ export class CatBehaviour {
       const isRunning = input.current === "run";
       const isTrotting = input.current === "trot" || isRunning;
 
-      // Excited cat with stamina runs if target is far enough
-      const runThresh = isRunning ? 0.8 : 1.0;
+      // Excited cat with stamina runs if target is far away across the screen
+      const runThresh = isRunning ? 2.5 : 3.5;
       if (this.excitement > 0.55 && d > runThresh) return "run";
 
-      // Normal cat defaults to trot if target is slightly away, otherwise walks
-      const trotThresh = isTrotting ? 1.0 : 1.2;
+      // Normal cat trots if target is moderately away, otherwise walks comfortably
+      const trotThresh = isTrotting ? 1.2 : 1.6;
       if (d > trotThresh) return "trot";
       return "walk";
     }

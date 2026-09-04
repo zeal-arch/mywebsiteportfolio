@@ -7,7 +7,7 @@
 
 // ── Contact / reach-me links ──────────────────────────────────────
 
-export interface ContactLink {
+interface ContactLink {
   label: string;
   href: string;
   icon: "mail" | "phone" | "instagram";
@@ -30,27 +30,12 @@ export const CONTACT_LINKS: ContactLink[] = [
     href: "tel:+917483447726",
     icon: "phone",
   },
-  {
-    label: "instagram.com/hey.zeal",
-    href: "https://instagram.com/hey.zeal",
-    icon: "instagram",
-    isExternal: true,
-  },
 ];
 
 // ── Social / profile links ────────────────────────────────────────
-
-export interface SocialLink {
-  label: string;
-  href: string;
-}
 
 export const SOCIAL_LINKS = {
   github: "https://github.com/zeal-arch",
   linkedin: "https://www.linkedin.com/in/zealous-sebastian/",
   instagram: "https://instagram.com/hey.zeal",
 } as const;
-
-// ── Site / metadata links ─────────────────────────────────────────
-
-export const SITE_URL = "https://zealoussebastian.me";

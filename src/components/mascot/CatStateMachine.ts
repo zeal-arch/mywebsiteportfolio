@@ -16,7 +16,7 @@ export type CatState =
   | "lookdir";  // directional glance (keypress / cursor far away)
 
 /** Phase within a 3-part animation (IN → LOOP → OUT). */
-export type ClipPhase = "in" | "loop" | "out";
+type ClipPhase = "in" | "loop" | "out";
 
 export class CatStateMachine {
   current: CatState = "idle";

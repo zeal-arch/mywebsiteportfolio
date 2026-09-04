@@ -6,7 +6,7 @@ import type { Variants, Transition } from 'framer-motion'
 
 // ─── Easing Curves ────────────────────────────────────────────────────────────
 
-export const EASING = {
+const EASING = {
   premium: [0.22, 1, 0.36, 1] as const,
   soft:    [0.33, 1, 0.68, 1] as const,
   press:   [0.2,  0, 0,    1] as const,
@@ -59,12 +59,6 @@ export const sunVariants: Variants = {
   night:  { x: 70, y: 86, opacity: 0,    scale: 0.92, transition: { ...themeTransition, delay: 0.12 } },
 }
 
-export const reducedSunVariants: Variants = {
-  day:   { opacity: 1, x: 0, y: 0, scale: 1,    transition: { duration: 0.12 } },
-  night: { opacity: 0, x: 0, y: 0, scale: 1,    transition: { duration: 0.12 } },
-  sunset:{ opacity: 0.5, x: 0, y: 0, scale: 1,  transition: { duration: 0.12 } },
-}
-
 // ─── Moon ────────────────────────────────────────────────────────────────────
 
 export const moonVariants: Variants = {
@@ -73,24 +67,12 @@ export const moonVariants: Variants = {
   night:  { y: 0,  opacity: 1,    scale: 1,    transition: { ...themeTransition, delay: 0.36 } },
 }
 
-export const reducedMoonVariants: Variants = {
-  day:    { opacity: 0, y: 0, scale: 1, transition: { duration: 0.12 } },
-  sunset: { opacity: 0.35, y: 0, scale: 1, transition: { duration: 0.12 } },
-  night:  { opacity: 1, y: 0, scale: 1, transition: { duration: 0.12 } },
-}
-
 // ─── Stars ───────────────────────────────────────────────────────────────────
 
 export const starsVariants: Variants = {
   day:   { opacity: 0, transition: { ...themeTransition, delay: 0.08 } },
   sunset:{ opacity: 0 },
   night: { opacity: 1, transition: { ...themeTransition, delay: 0.62 } },
-}
-
-export const starSparkleVariants: Variants = {
-  day:   { scale: 0.85, opacity: 0 },
-  sunset:{ scale: 0.85, opacity: 0 },
-  night: { scale: 1, opacity: 1, transition: { ...themeTransition, delay: 0.65 } },
 }
 
 // ─── Birds ───────────────────────────────────────────────────────────────────
@@ -132,23 +114,9 @@ export const shootingStarVariants: Variants = {
   },
 }
 
-// ─── Glass Overlay ───────────────────────────────────────────────────────────
-
-export const glassOverlayVariants: Variants = {
-  idle:  { opacity: 1 },
-}
-
-export const glassMainVariants: Variants = {
-  idle:  { x: 0  },
-}
-
-// ─── Front Clouds (hover parallax) ───────────────────────────────────────────
+// ─── Front Clouds ────────────────────────────────────────────────────────────
 
 export const frontCloudVariants: Variants = {
-  idle:  { x: 0 },
-}
-
-export const backCloudVariants: Variants = {
   idle:  { x: 0 },
 }
 

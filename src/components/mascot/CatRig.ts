@@ -11,13 +11,6 @@ export interface CatRig {
   ears: THREE.Bone[];
 }
 
-export interface RigAudit {
-  bones: number;
-  skinnedMeshes: number;
-  validSkins: number;
-  warnings: string[];
-}
-
 const cache = new WeakMap<THREE.Object3D, CatRig>();
 
 export function discoverCatRig(root: THREE.Object3D): CatRig {
@@ -33,8 +26,8 @@ export function discoverCatRig(root: THREE.Object3D): CatRig {
   const named = (part: string) => bones.find((b) => b.name === part || b.name.includes(part));
   const series = (re: RegExp) =>
     bones.filter((b) => re.test(b.name)).sort((a, b) => {
-      const numA = parseInt(a.name.match(/\d+/)?.join("") || "0", 10);
-      const numB = parseInt(b.name.match(/\d+/)?.join("") || "0", 10);
+      const numA = parseInt(a.name.match(/\d+/)?.[0] || "0", 10);
+      const numB = parseInt(b.name.match(/\d+/)?.[0] || "0", 10);
       return numA - numB;
     });
 
@@ -50,29 +43,4 @@ export function discoverCatRig(root: THREE.Object3D): CatRig {
   };
   cache.set(root, rig);
   return rig;
-}
-
-
-export function auditCatRig(root: THREE.Object3D): RigAudit {
-  const audit: RigAudit = { bones: 0, skinnedMeshes: 0, validSkins: 0, warnings: [] };
-  root.traverse((node) => {
-    if ((node as THREE.Bone).isBone) audit.bones += 1;
-    const mesh = node as THREE.SkinnedMesh;
-    if (!mesh.isSkinnedMesh) return;
-    audit.skinnedMeshes += 1;
-    const position = mesh.geometry.getAttribute("position");
-    const skinIndex = mesh.geometry.getAttribute("skinIndex");
-    const skinWeight = mesh.geometry.getAttribute("skinWeight");
-    const skeleton = mesh.skeleton;
-    const valid = Boolean(
-      position && skinIndex && skinWeight &&
-      skinIndex.count === position.count && skinWeight.count === position.count &&
-      skeleton.bones.length === skeleton.boneInverses.length
-    );
-    if (valid) audit.validSkins += 1;
-    else audit.warnings.push(`Invalid skin data on ${mesh.name || "unnamed mesh"}`);
-  });
-  if (!audit.bones) audit.warnings.push("No bones found");
-  if (!audit.skinnedMeshes) audit.warnings.push("No skinned meshes found");
-  return audit;
 }

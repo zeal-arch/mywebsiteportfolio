@@ -3,11 +3,7 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Phone } from "lucide-react";
-import { DynaPuff, IBM_Plex_Sans } from "next/font/google";
 import { CONTACT_LINKS } from "@/app/contact/contact";
-
-const dynaPuff = DynaPuff({ subsets: ["latin"], weight: ["600"], display: "swap" });
-const ibmPlexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -52,7 +48,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
-            className={`relative w-full max-w-md overflow-y-auto max-h-[calc(100dvh-2rem)] rounded-[32px] bg-(--surface) p-6 sm:p-8 shadow-[0_24px_64px_rgba(62,115,155,0.15)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.4)] border border-(--primary-blue)/10 ${ibmPlexSans.className}`}
+            className="relative w-full max-w-md overflow-y-auto max-h-[calc(100dvh-2rem)] rounded-4xl bg-(--surface) p-6 sm:p-8 shadow-[0_24px_64px_rgba(62,115,155,0.15)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.4)] border border-(--primary-blue)/10"
           >
             <button
               onClick={onClose}
@@ -64,7 +60,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
             <div className="flex flex-col gap-4 sm:gap-6 mt-2 sm:mt-0">
               <div>
-                <h2 className={`${dynaPuff.className} text-2xl sm:text-3xl text-(--primary-blue) mb-2`}>
+                <h2 className="font-heading font-semibold text-2xl sm:text-3xl text-(--primary-blue) mb-2 tracking-tight">
                   Let&apos;s talk!
                 </h2>
                 <p className="text-foreground/80 text-sm sm:text-[15px] leading-relaxed">

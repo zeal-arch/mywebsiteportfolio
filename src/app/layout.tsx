@@ -3,13 +3,17 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./style/globals.css";
-import { Inter, IBM_Plex_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { cn } from "@/lib/utils";
 import Navbar from "./layout/navbar";
 import Mascot from "@/components/mascot/Mascot";
+import NoiseTexture from "@/components/ui/NoiseTexture";
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-const ibmPlexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -47,22 +51,22 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable)}>
-      <body suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={cn(inter.variable, "font-sans")}>
+      <body suppressHydrationWarning className="antialiased font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <div className={`${ibmPlexSans.className} relative isolate min-h-screen flex flex-col overflow-x-hidden`}>
-            <div className="noise-bg" />
+          <div className="relative isolate min-h-screen flex flex-col overflow-x-hidden">
+            <NoiseTexture className="fixed inset-0 z-[-1] w-full h-full" />
             <Navbar />
             {children}
           </div>
           {/* Mascot must live OUTSIDE any overflow-clipping ancestor so
               position:fixed rendering is never accidentally clipped. */}
-          {<Mascot />}
+          <Mascot />
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />

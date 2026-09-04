@@ -17,118 +17,124 @@ export const metadata: Metadata = {
 export default function ResumePage() {
   return (
     <>
-      <main className="flex-1 flex flex-col px-6 md:px-12 pt-[140px] pb-24 max-w-[900px] mx-auto w-full z-10 relative">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
-            ZEALOUS SEBASTIAN
-          </h1>
+      <main className="flex-1 flex flex-col px-6 md:px-12 pt-32 pb-24 max-w-4xl mx-auto w-full z-10 relative">
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+          <div>
+            <h1 className="font-heading font-semibold text-2xl md:text-3xl text-(--primary-blue) tracking-tight uppercase">
+              Zealous Sebastian
+            </h1>
+            <p className="text-foreground/70 text-sm font-normal mt-1">
+              Full-Stack AI Software Engineer & M.Sc. Computer Science Candidate
+            </p>
+          </div>
           <a
             href="/resume.pdf"
             download="Zealous_Sebastian_Resume.pdf"
-            className="btn-primary inline-flex items-center gap-2 text-sm self-start md:self-auto"
+            className="btn-primary self-start sm:self-auto"
           >
-            <Download size={16} /> DOWNLOAD RESUME
+            <Download size={14} /> DOWNLOAD RESUME
           </a>
         </div>
 
         <div className="flex flex-col gap-10">
-          {/* Professional Summary */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-3 border-b border-(--primary-blue)/15 pb-2">
-              <Briefcase className="text-(--primary-blue)" size={22} />
-              <h2 className="text-xl font-semibold text-foreground">Professional Summary</h2>
-            </div>
-            <p className="text-foreground/80 text-sm leading-relaxed pl-2">
-              Full-stack software engineer and M.Sc. Computer Science candidate (Expected 2026) with a track record of designing and shipping production-grade applications. Built and deployed high-performance browser extensions, WebAssembly media tools, real-time CRM platforms, and interactive software. Strong foundation in AI/ML, LLMs, agentic AI, and system architecture, with experience designing scalable APIs, data-driven systems, and cloud-deployed applications. Specializes in TypeScript, Python, Next.js, React, PostgreSQL, and modern backend technologies.
+          {/* Narrative Experience Summary */}
+          <section className="p-6 sm:p-8 rounded-3xl bg-(--surface) border border-(--primary-blue)/12 shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.2)]">
+            <p className="text-foreground text-base sm:text-lg md:text-[18px] font-normal leading-[2.1] sm:leading-[2.3] tracking-tight">
+              Full-stack AI software engineer and{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                M.Sc. Computer Science candidate
+              </span>{" "}
+              building{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                production-grade applications & AI systems
+              </span>{" "}
+              with a focus on{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                real-world impact.
+              </span>{" "}
+              Hands-on across{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                frontend architecture, scalable backend APIs, and real-time platforms
+              </span>
+              . Passionate about{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                agentic AI and modern web performance
+              </span>
+              —execution-driven, detail-oriented, and always iterating to{" "}
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
+                build better.
+              </span>
             </p>
           </section>
 
           {/* Experience Section */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-3 border-b border-(--primary-blue)/15 pb-2">
-              <Briefcase className="text-(--primary-blue)" size={22} />
-              <h2 className="text-xl font-semibold text-foreground">Experience</h2>
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-2.5 border-b border-(--primary-blue)/15 pb-2">
+              <Briefcase className="text-(--primary-blue)" size={18} />
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Experience</h2>
             </div>
 
-            <div className="flex flex-col gap-6 pl-2">
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">Freelance Full-Stack Developer</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">2024 – Present</span>
+            <div className="flex flex-col gap-5 pl-1">
+              <div className="relative border-l border-(--primary-blue)/20 pl-5 pb-1">
+                <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">Freelance Full-Stack  Developer</h3>
+                  <span className="text-xs font-normal text-foreground/60">2024 – Present</span>
                 </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h4 className="text-sm text-foreground/75 mb-2">Bengaluru, India</h4>
-                </div>
-                <ul className="text-foreground/70 text-sm leading-relaxed list-disc list-outside ml-4 space-y-2 mt-2">
-                  <li>Designed and delivered a real-time CRM platform for an overseas education consultancy, centralizing the entire student lifecycle inquiry → application → loans → accommodation) into a unified Next.js + Supabase dashboard with live counselor collaboration via WebSockets and role-based access control.</li>
-                  <li>Architected and shipped three public web products (Vortex, ASCII Studio Editor, Detector) with 13+ GitHub stars and active deployments serving live users.</li>
+                <h4 className="text-xs text-foreground/60 mb-2">Bengaluru, India</h4>
+                <ul className="text-foreground/75 text-[13px] font-normal leading-relaxed list-disc list-outside ml-4 space-y-1.5">
+                  <li>Designed and delivered a real-time CRM platform for an overseas education consultancy, centralizing the entire student lifecycle (inquiry → application → loans → accommodation) into a unified Next.js + Supabase dashboard with live counselor collaboration via WebSockets and role-based access control.</li>
+                  <li>Architected and shipped production-grade web tools (ASCII Studio Editor, Detector) with active deployments serving live users.</li>
                 </ul>
               </div>
             </div>
           </section>
 
-          {/* Projects Section */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-3 border-b border-(--primary-blue)/15 pb-2">
-              <Code2 className="text-(--primary-blue)" size={22} />
-              <h2 className="text-xl font-semibold text-foreground">Key Projects</h2>
+          {/* Key Projects Section (Vortex removed per request) */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-2.5 border-b border-(--primary-blue)/15 pb-2">
+              <Code2 className="text-(--primary-blue)" size={18} />
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Key Projects</h2>
             </div>
 
-            <div className="flex flex-col gap-6 pl-2">
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">Vortex</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">Next.js, TypeScript, WebAssembly, FFmpeg, OPFS</span>
+            <div className="flex flex-col gap-5 pl-1">
+              <div className="relative border-l border-(--primary-blue)/20 pl-5 pb-1">
+                <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">Detector</h3>
+                  <span className="text-xs font-normal text-foreground/60">JavaScript, ChromeExtensionAPI (MV3), HLS/M3U8</span>
                 </div>
-                <h4 className="text-sm text-foreground/75 mb-3"><a href="https://github.com/zeal-arch/vortex" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">canidownload.vercel.app</a></h4>
-                <p className="text-foreground/70 text-sm leading-relaxed mb-2">
-                  High-speed YouTube media downloader where stream extraction runs server-side while audio/video multiplexing executes entirely client-side via WebAssembly FFmpeg on an OPFS sandboxed virtual disk, offloading 100% of video processing compute from the server.
-                </p>
-                <p className="text-foreground/70 text-sm leading-relaxed">
-                  Zero native binary requirements; operates friction-free and cross-platform in modern browsers.
+                <h4 className="text-xs mb-2">
+                  <a href="https://github.com/zeal-arch/Detector" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">github.com/zeal-arch/Detector</a>
+                </h4>
+                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
+                  Universal browser extension supporting media detection and downloads across 170+ websites with adaptive streaming capture (HLS/M3U8), quality selection, and real-time download progress tracking.
                 </p>
               </div>
 
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)/80" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">Detector</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">JavaScript, ChromeExtensionAPI(MV3), HLS/M3U8, Widevine L3</span>
+              <div className="relative border-l border-(--primary-blue)/20 pl-5 pb-1">
+                <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)/80" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">ASCII Studio Editor</h3>
+                  <span className="text-xs font-normal text-foreground/60">React, TypeScript, HTML5 Canvas API, Tailwind CSS</span>
                 </div>
-                <h4 className="text-sm text-foreground/75 mb-3"><a href="https://github.com/zeal-arch/Detector" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">github.com/zeal-arch/Detector</a></h4>
-                <p className="text-foreground/70 text-sm leading-relaxed mb-2">
-                  Universal browser extension supporting media detection and downloads across 170+ websites (YouTube, Instagram, TikTok, Twitter/X, Reddit, etc.) with a generic fallback engine for unlisted domains.
-                </p>
-                <p className="text-foreground/70 text-sm leading-relaxed">
-                  Implements HLS/M3U8 adaptive streaming capture, quality selection, real-time download progress tracking, and partial Widevine L3 DRM support.
+                <h4 className="text-xs mb-2">
+                  <a href="https://asciistudioedit.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">asciistudioedit.vercel.app</a>
+                </h4>
+                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
+                  Real-time creative suite converting video files, images, and live camera feeds into customizable ASCII art using high-performance client-side Canvas pixel manipulation with live shader presets.
                 </p>
               </div>
 
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)/60" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">ASCII Studio Editor</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">React, TypeScript, HTML5 Canvas API, Next.js, Tailwind CSS</span>
+              <div className="relative border-l border-(--primary-blue)/20 pl-5 pb-1">
+                <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)/60" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">CRM Platform</h3>
+                  <span className="text-xs font-normal text-foreground/60">Next.js, Supabase, WebSockets, PostgreSQL, Zod, RBAC</span>
                 </div>
-                <h4 className="text-sm text-foreground/75 mb-3"><a href="https://github.com/zeal-arch/asciistudio" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">asciistudioedit.vercel.app</a></h4>
-                <p className="text-foreground/70 text-sm leading-relaxed mb-2">
-                  Real-time creative suite converting video files, images, and live camera feeds into customizable ASCII art using high-performance client-side Canvas pixel manipulation.
-                </p>
-                <p className="text-foreground/70 text-sm leading-relaxed">
-                  Includes live shader presets (CRT Terminal, Matrix Code, Halftone Print) with granular character-set and scale controls.
-                </p>
-              </div>
-
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)/40" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">CRM Platform</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">Next.js, Supabase, WebSockets, PostgreSQL, Zod, RBAC</span>
-                </div>
-                <h4 className="text-sm text-foreground/75 mb-3">Private / Client Project</h4>
-                <p className="text-foreground/70 text-sm leading-relaxed">
+                <h4 className="text-xs text-foreground/60 mb-2">Private / Client Project</h4>
+                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
                   Comprehensive student lifecycle system featuring automated lead scoring, multi-user real-time collaboration, and granular RBAC to streamline agency recruitment operations.
                 </p>
               </div>
@@ -136,131 +142,98 @@ export default function ResumePage() {
           </section>
 
           {/* Education Section */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-3 border-b border-(--primary-blue)/15 pb-2">
-              <GraduationCap className="text-(--primary-blue)" size={22} />
-              <h2 className="text-xl font-semibold text-foreground">Education</h2>
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-2.5 border-b border-(--primary-blue)/15 pb-2">
+              <GraduationCap className="text-(--primary-blue)" size={18} />
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Education</h2>
             </div>
 
-            <div className="flex flex-col gap-6 pl-2">
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">M.Sc. Computer Science</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">Aug 2024 – July 2026</span>
+            <div className="flex flex-col gap-5 pl-1">
+              <div className="relative border-l border-(--primary-blue)/20 pl-5 pb-1">
+                <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
+                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
+                  <h3 className="text-sm sm:text-base font-semibold text-foreground">M.Sc. Computer Science</h3>
+                  <span className="text-xs font-normal text-foreground/60">Aug 2024 – July 2026</span>
                 </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h4 className="text-sm text-foreground/75 mb-2">Kristu Jayanti (Deemed to be University), Bengaluru</h4>
-                </div>
-              </div>
-
-              <div className="relative border-l border-(--primary-blue)/20 pl-6 pb-2">
-                <div className="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-(--primary-blue)/80" />
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h3 className="text-lg font-medium text-foreground">B.C.A. (Bachelor of Computer Applications)</h3>
-                  <span className="text-sm font-medium text-(--primary-blue)/80">Aug 2020 – Apr 2023</span>
-                </div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                  <h4 className="text-sm text-foreground/75 mb-2">Sharada Degree College, Mangalore</h4>
-                </div>
+                <h4 className="text-xs text-foreground/60">Kristu Jayanti (Deemed to be University), Bengaluru</h4>
               </div>
             </div>
           </section>
 
-          {/* Skills Section */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-3 border-b border-(--primary-blue)/15 pb-2">
-              <Code2 className="text-(--primary-blue)" size={22} />
-              <h2 className="text-xl font-semibold text-foreground">Technical Skills & Certifications</h2>
+          {/* Skills Section (Matching Image 2) */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-2.5 border-b border-(--primary-blue)/15 pb-2">
+              <Code2 className="text-(--primary-blue)" size={18} />
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Skills</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pl-2">
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Core Languages</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "JavaScript (ES2022+)", "TypeScript", "Python", "Java", "SQL", "C", "C++"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
+            <div className="flex flex-wrap gap-2.5 pl-1 pt-1">
+              {[
+                "Prompt Engineering",
+                "UI Design",
+                "Python",
+                "AI",
+                "Machine Learning",
+                "Front-End Development",
+                "Leadership",
+                "Marketing",
+                "Cybersecurity",
+                "AI Training",
+                "Software Development",
+                "UX Research",
+                "Data Analysis",
+                "TypeScript",
+                "JavaScript (ES2022+)",
+                "React",
+                "Next.js",
+                "Tailwind CSS",
+                "Node.js",
+                "REST APIs",
+                "WebSockets",
+                "PostgreSQL",
+                "Supabase",
+                "MySQL",
+                "MongoDB",
+                "WebAssembly",
+                "Canvas API",
+                "Three.js",
+                "Git",
+                "Playwright",
+                "FFmpeg",
+                "OPFS",
+              ].map((skill) => (
+                <div
+                  key={skill}
+                  className="px-4 py-2 rounded-xl bg-(--surface) dark:bg-[#131820]/90 border border-black/8 dark:border-white/10 hover:border-(--primary-blue)/30 dark:hover:border-white/20 text-foreground text-xs sm:text-[13px] font-normal transition-all duration-300 hover:-translate-y-0.5 shadow-xs"
+                >
+                  {skill}
                 </div>
-              </div>
+              ))}
+            </div>
+          </section>
 
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Frontend</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "React", "Next.js", "HTML5 Canvas API", "WebAssembly", "Tailwind CSS", "Framer Motion", "GSAP", "Three.js", "Radix UI", "Node.js"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
+          {/* Certifications Section (Matching Image 2 Pill Styling) */}
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center gap-2.5 border-b border-(--primary-blue)/15 pb-2">
+              <GraduationCap className="text-(--primary-blue)" size={18} />
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Certifications</h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pl-1 pt-1">
+              {[
+                { title: "Agentic Prompt Engineering", date: "August 2026" },
+                { title: "Microsoft Certified: Azure Fundamentals (AZ-900)", date: "February 2025" },
+                { title: "MICE — C & C++ Programming", date: "November 2019" },
+              ].map((cert) => (
+                <div
+                  key={cert.title}
+                  className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-(--surface) dark:bg-[#131820]/90 border border-black/8 dark:border-white/10 hover:border-(--primary-blue)/30 dark:hover:border-white/20 text-foreground text-xs sm:text-[13px] font-normal transition-all duration-300 hover:-translate-y-0.5 shadow-xs"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-(--primary-blue)" />
+                  <span>{cert.title}</span>
+                  <span className="text-foreground/50 text-[11px] font-normal">· {cert.date}</span>
                 </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Backend & APIs</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "REST APIs", "WebSockets", "Zod", "SWR", "Zustand", "React Hook Form"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Databases & Cloud</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "PostgreSQL", "MySQL", "MongoDB", "Supabase", "AWS S3", "Microsoft Azure", "Cloudflare"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Developer Tools</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "Git", "Vite", "Playwright", "Puppeteer", "FFmpeg", "Chrome Extension API (MV3)", "OPFS"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">AI & ML</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "Agentic AI", "Prompt Engineering"
-                  ].map((skill) => (
-                    <span key={skill} className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 text-foreground/80 text-xs font-medium">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-(--surface) border border-(--primary-blue)/10 md:col-span-2 lg:col-span-3">
-                <h3 className="font-semibold text-foreground mb-3 text-sm tracking-wide uppercase">Certifications</h3>
-                <ul className="text-foreground/80 text-xs space-y-2">
-                  <li>• Agentic Prompt Engineering — August 2026</li>
-                  <li>• Microsoft Certified: Azure Fundamentals (AZ-900) — February 2025</li>
-                  <li>• MICE (Manipal Institute of Computer Science) — C & C++ — November 2019</li>
-                </ul>
-              </div>
+              ))}
             </div>
           </section>
         </div>

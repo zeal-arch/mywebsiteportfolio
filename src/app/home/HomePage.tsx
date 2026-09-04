@@ -2,23 +2,20 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { DynaPuff } from "next/font/google";
 import { Highlighter } from "@/components/ui/highlighter";
 import { ContactModal } from "@/components/ui/contact-modal";
 import { ArrowUpRight } from "lucide-react";
 import { SOCIAL_LINKS } from "@/app/contact/contact";
 
-const dynaPuff = DynaPuff({ subsets: ["latin"], weight: ["600"], display: "swap" });
-
 export default function HomePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="flex-1 flex flex-col w-full h-[100dvh] overflow-hidden select-none">
+    <div className="flex-1 flex flex-col w-full h-dvh overflow-hidden select-none">
       <main className="flex-1 flex items-center px-6 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-24 md:pt-0">
         <div className="flex flex-col items-start text-left">
           <h1
-            className={`${dynaPuff.className} text-[clamp(32px,8vw,50px)] leading-[1.05] tracking-tight text-(--primary-blue) mb-10`}
+            className="font-heading font-normal text-[clamp(36px,8vw,56px)] leading-[1.08] tracking-[-0.03em] text-(--primary-blue) mb-10"
             style={{ textShadow: "0px 4px 16px rgba(62, 115, 155, 0.15)" }}
           >
             Building software<br />
@@ -27,7 +24,7 @@ export default function HomePage() {
           </h1>
 
           <div className="flex flex-col lg:flex-row lg:items-end gap-10 lg:gap-16">
-            <p className="text-base md:text-[17px] leading-[1.8] text-foreground max-w-[650px] m-0">
+            <p className="text-base md:text-[17px] leading-[1.8] text-foreground max-w-162.5 m-0">
               Hi, I&apos;m{" "}
               <span className="text-[17px] md:text-[19px] leading-[1.8] text-(--primary-blue) font-medium">
                 Zealous Sebastian
@@ -36,12 +33,12 @@ export default function HomePage() {
               <br /><br />
               <Highlighter action="underline" color="#FF9800"><span>Software should feel effortless.</span></Highlighter>
             </p>
-            <div className="flex flex-wrap items-center gap-6 pb-1">
+            <div className="flex flex-wrap items-center gap-3.5 pb-1">
               <Link href="/projects" className="btn-primary whitespace-nowrap">
                 VIEW PROJECTS
               </Link>
-              <button onClick={() => setIsModalOpen(true)} className="btn-secondary inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer outline-none">
-                LET&apos;S TALK <ArrowUpRight size={16} />
+              <button onClick={() => setIsModalOpen(true)} className="btn-secondary whitespace-nowrap cursor-pointer outline-none">
+                LET&apos;S TALK <ArrowUpRight size={15} />
               </button>
             </div>
           </div>
@@ -94,6 +91,29 @@ export default function HomePage() {
             <path d="M20 20v-6a4 4 0 0 0 -8 0" />
           </svg>
           LINKEDIN
+        </a>
+        <a
+          href={SOCIAL_LINKS.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`text-foreground/60 hover:text-(--primary-blue) text-sm tracking-[0.08em] uppercase transition-colors duration-400 flex items-center gap-2`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+          INSTAGRAM
         </a>
       </footer>
       <ContactModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

@@ -12,6 +12,7 @@ import {
   useBounds,
 } from "@react-three/drei";
 import * as THREE from "three";
+import { SkeletonUtils } from "three-stdlib";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -32,8 +33,8 @@ export const CAT_ASSETS: CatAsset[] = [
   {
     id: "animated",
     label: "Multi-Animation Cat",
-    path: "/mascot.glb",
-    fileSizeKB: 2500, // estimated
+    path: "/cat/mascot.glb",
+    fileSizeKB: 2760,
     animationNames: ["Cat_Ilde01", "Cat_WalkSlow", "Cat_Sit", "Cat_Idle03", "Cat_Dash", "Cat_Run"],
     meshCount: 1,
     material: "MI_Cat",
@@ -59,7 +60,7 @@ function CatModel({ path, playing, wireframe, rotating }: CatModelProps) {
   const { actions, names }    = useAnimations(animations, group);
 
   // Clone so each card has its own scene graph
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
 
   // Re-fit camera whenever the model path changes
   useEffect(() => {

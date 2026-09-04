@@ -1,21 +1,18 @@
 "use client";
-// useCatSensors.ts — Wires up all browser input events the cat reacts to,
-// and polls the CatPersonality output to feed React speech-bubble state.
+// useCatSensors.ts — Wires up all browser input events the cat reacts to.
 //
 // Events handled:
 //  - mousemove / touchmove → cursorX / cursorY refs (NDC)
 //  - mousedown / touchstart → personality.onScreenClick()
-//  - dblclick               → personality.onDoubleClick()
-//  - contextmenu            → personality.onRightClick() [right-click]
 //  - wheel                  → personality.onScroll()
 //  - keydown                → personality.onKeyPress() [WASD / M]
-//  - mouseleave             → mouse-held tracking reset
-//  - setInterval poll       → speech bubble React state (120ms cadence)
+//  - mouseleave             → cursor tracking reset
+//  - pointerdown/move/up    → personality.onScreenScratch()
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect } from "react";
 import type { CatPersonality } from "./CatPersonality";
 
-export interface CatSensorRefs {
+interface CatSensorRefs {
   cursorX:      React.MutableRefObject<number>;
   cursorY:      React.MutableRefObject<number>;
   lastMove:     React.MutableRefObject<number>;
@@ -24,46 +21,21 @@ export interface CatSensorRefs {
   mouseScreenY: React.MutableRefObject<number>;
 }
 
-export interface CatSensorOutput extends CatSensorRefs {
-  bubbleText: string;
-  bubbleX: number;
-}
-
 export function useCatSensors(
   personality: React.MutableRefObject<CatPersonality>,
-): CatSensorOutput {
+): CatSensorRefs {
   const cursorX      = useRef(0);
   const cursorY      = useRef(0);
   const lastMove     = useRef(0);
   // 1.0 = bottom of screen (interactive); 0.0 = top of screen (idle/watch)
   const mouseScreenY = useRef(1.0);
 
-
-
-  // Speech bubble
-  const [bubbleText, setBubbleText] = useState("");
-  const [bubbleX,    setBubbleX]    = useState(0.5);
-  const lastBubbleTextRef = useRef("");
-
-  const poll = useCallback(() => {
-    const t = personality.current.outputSpeechText;
-    if (t !== lastBubbleTextRef.current) {
-      lastBubbleTextRef.current = t;
-      setBubbleText(t);
-    }
-    setBubbleX((personality.current.outputCatXNdc + 1) / 2);
-  }, [personality]);
-
   useEffect(() => {
     lastMove.current = performance.now();
-    const id = setInterval(poll, 120);
-    return () => clearInterval(id);
-  }, [poll]);
-
-
+  }, []);
 
   useEffect(() => {
-    const CAT_ZONE_HEIGHT = 220; // px from bottom
+    const CAT_ZONE_HEIGHT = 180; // px from bottom
 
     const onMove = (clientX: number, clientY: number) => {
       cursorX.current  = Math.max(0, Math.min(1, clientX / window.innerWidth)) * 2 - 1;
@@ -89,8 +61,6 @@ export function useCatSensors(
     const onClick = (clientX: number, clientY: number) => {
       if (clientY < window.innerHeight - CAT_ZONE_HEIGHT) return;
       const ndcX = Math.max(0, Math.min(1, clientX / window.innerWidth)) * 2 - 1;
-      // Pass true for any click inside the cat zone — personality decides whether to startle
-      // based on how close the click X is to the cat's X position.
       const isCatZoneClick = true;
       personality.current.onScreenClick(ndcX, personality.current.outputCatXNdc, isCatZoneClick);
     };
@@ -109,23 +79,18 @@ export function useCatSensors(
       }
     };
 
-
-
     // ── Keyboard (WASD, arrows, M) ────────────────────────────────────────
     const onKeyDown = (e: KeyboardEvent) => {
-      // Don't fire when user is typing in an input
       const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;
       personality.current.onKeyPress(e.key);
     };
 
     // ── Vertical drag gesture (screen scratch) ───────────────────────────
-    // Track pointer press: record start Y + cat X so we can measure drag delta.
     const dragState = { active: false, startY: 0, catNdcX: 0 };
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return; // left button only
-      // Only arm inside the cat zone
+      if (e.button !== 0) return;
       if (e.clientY < window.innerHeight - CAT_ZONE_HEIGHT) return;
       dragState.active  = true;
       dragState.startY  = e.clientY;
@@ -137,7 +102,6 @@ export function useCatSensors(
       const dy = Math.abs(e.clientY - dragState.startY);
       const pressNdcX = Math.max(0, Math.min(1, e.clientX / window.innerWidth)) * 2 - 1;
       const distToCat = Math.abs(pressNdcX - dragState.catNdcX);
-      // Activate when: vertical drag > 30px AND press was within 0.25 NDC of the cat
       if (dy > 30 && distToCat < 0.25) {
         personality.current.onScreenScratch(true);
       }
@@ -150,12 +114,10 @@ export function useCatSensors(
       }
     };
 
-    // ── Mouse leave (reset look direction) ───────────────────
+    // ── Mouse leave ──────────────────────────────────────────────────────
     const onMouseLeave = () => {
       cursorY.current = 0;
-      // Reset to bottom (1.0) so cat stays interactive when cursor leaves the page
       mouseScreenY.current = 1.0;
-      // Cancel any active drag on mouse leave
       if (dragState.active) {
         dragState.active = false;
         personality.current.onScreenScratch(false);
@@ -169,9 +131,7 @@ export function useCatSensors(
     window.addEventListener("touchstart",   onTouchStart,  { passive: true });
     window.addEventListener("keydown",      onKeyDown,     { passive: true });
     window.addEventListener("mouseleave",   onMouseLeave,  { passive: true });
-    // Also listen on document — more reliable for detecting cursor moving into browser chrome
     document.addEventListener("mouseleave",  onMouseLeave,  { passive: true });
-    // Vertical drag (screen scratch)
     window.addEventListener("pointerdown",  onPointerDown, { passive: true });
     window.addEventListener("pointermove",  onPointerMove, { passive: true });
     window.addEventListener("pointerup",    onPointerUp,   { passive: true });
@@ -193,5 +153,5 @@ export function useCatSensors(
     };
   }, [personality]);
 
-  return { cursorX, cursorY, lastMove, mouseScreenY, bubbleText, bubbleX };
+  return { cursorX, cursorY, lastMove, mouseScreenY };
 }

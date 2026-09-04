@@ -14,11 +14,19 @@ export default function Mascot() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Defer the heavy 3D Mascot until the browser is genuinely idle,
-    // so the main thread is free to paint FCP/LCP first.
-    // Falls back to setTimeout for browsers without requestIdleCallback (e.g. Safari).
+    // Check for Save-Data or very slow network connection (2g / slow-2g)
+    if (typeof navigator !== "undefined") {
+      const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (conn && (conn.saveData === true || conn.effectiveType === "slow-2g" || conn.effectiveType === "2g")) {
+        // Skip heavy 3D mascot on data-saver or ultra-slow 2G connections
+        return;
+      }
+    }
+
+    // Defer the 3D Mascot until the main thread has finished painting FCP/LCP
+    // and the browser is genuinely idle.
     const schedule = window.requestIdleCallback
-      ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 3000 })
+      ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 4000 })
       : (cb: () => void) => setTimeout(cb, 2000);
 
     const id = schedule(() => setMounted(true));

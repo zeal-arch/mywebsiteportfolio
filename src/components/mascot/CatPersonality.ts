@@ -1,40 +1,29 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 /**
- * CatPersonality.ts  (v3 — Stray 337-animation overhaul)
+ * CatPersonality.ts (v3 — Stray 337-animation overhaul)
  *
- * All personality systems in one place:
+ * Personality systems:
  *  1.  SESSION MEMORY      — visits tracked in localStorage; warmth grows over time.
  *  2.  PERSONALITY ARCHETYPE — random persistent archetype (explorer/sleepy/playful/aloof/scaredy).
- *  3.  TIME-OF-DAY MOOD    — morning=lazy, afternoon=normal, evening=hyper.
- *  4.  ALOOFNESS           — periodic random ignoring of the cursor.
- *  5.  PHANTOM PREY        — random ghost-target dashes (looks spontaneous).
- *  6.  FRUSTRATION         — cursor keeps escaping → cat gets more aggressive.
- *  7.  ZOOMIES             — random full-screen sprint bursts.
- *  8.  ENERGY SYSTEM       — running drains energy; resting restores it.
- *  9.  CLICK STARTLE       — single click near cat = flee.
- * 10.  DOUBLE-CLICK JUMP   — double-click = parametric jump to cursor.
- * 11.  RIGHT-CLICK POUNCE  — context-menu event = pounce dash.
- * 12.  CLICK SPAM          — 5+ clicks in 2s = annoyed push/shake.
- * 13.  MOUSE HOLD          — cursor held still 3s+ near cat = hunting fly.
- * 14.  EDGE CURIOSITY      — cat near wall → frotting / perching.
- * 15.  SCROLL AWARENESS    — fast scroll = shake awake.
- * 16.  IDLE VARIETY        — alternates idle clips.
- * 17.  GROOMING            — long idle triggers grooming sequences.
- * 18.  SPEECH BUBBLES      — state-contextual cat dialogue.
- * 19.  KEYPRESS LOOK-DIR   — WASD/arrow hints direct cat's gaze.
+ *  3.  ALOOFNESS           — periodic random ignoring of the cursor.
+ *  4.  PHANTOM PREY        — random ghost-target dashes (looks spontaneous).
+ *  5.  ZOOMIES             — random full-screen sprint bursts.
+ *  6.  ENERGY SYSTEM       — running drains energy; resting restores it.
+ *  7.  CLICK STARTLE       — single click near cat = flee.
+ *  8.  CLICK SPAM          — 5+ clicks in 2s = annoyed push/shake.
+ *  9.  IDLE VARIETY        — alternates idle clips.
+ * 10.  GROOMING            — long idle triggers grooming sequences.
+ * 11.  KEYPRESS LOOK-DIR   — WASD/arrow hints direct cat's gaze.
  */
 
-export type CatArchetype = "explorer" | "sleepy" | "playful" | "aloof" | "scaredy";
+type CatArchetype = "explorer" | "sleepy" | "playful" | "aloof" | "scaredy";
 
-export interface PersonalityState {
-  /** Override cursor X target (-1..1 NDC).  null = use real cursor. */
+interface PersonalityState {
+  /** Override cursor X target (-1..1 NDC). null = use real cursor. */
   phantomTargetX: number | null;
   /** Cat deliberately ignores cursor and sits. */
   aloof: boolean;
   /** Additive arousal boost (+0..+0.4). */
   arousalBoost: number;
-  /** Time-of-day / session mood bias. */
-  moodBias: "lazy" | "normal" | "hyper";
   /** 0-1; low = cat slows down & sits more. */
   energy: number;
   /** True while cat is in a zoomies burst. */
@@ -45,8 +34,6 @@ export interface PersonalityState {
   edgeCurious: boolean;
   /** Which idle clip variant to use ("a"=Idle01, "b"=Idle03). */
   idleVariant: "a" | "b";
-  /** Text for speech bubble — empty string = no bubble. */
-  speechText: string;
   /** Personality archetype for this session. */
   archetype: CatArchetype;
   /** Cat is playing with tail / reacting to cursor teasing. */
@@ -55,7 +42,7 @@ export interface PersonalityState {
   frotting: boolean;
   /** Cat is perching on screen edge. */
   perching: boolean;
-  /** Cat is sprinting (triggered by right click). */
+  /** Cat is sprinting (triggered by far click). */
   sprinting: boolean;
   /** Cat is in grooming mode. */
   grooming: boolean;
@@ -107,58 +94,16 @@ function readOrCreateArchetype(): CatArchetype {
   } catch { return "playful"; }
 }
 
-// ── Time-of-day ───────────────────────────────────────────────────────────────
-function hourMood(): "lazy" | "normal" | "hyper" {
-  const h = new Date().getHours();
-  if (h >= 6 && h < 11) return "lazy";
-  if (h >= 11 && h < 17) return "normal";
-  if (h >= 17 && h < 23) return "hyper";
-  return "lazy"; // night
-}
-
-// ── Speech bubble pools ───────────────────────────────────────────────────────
-const SPEECH: Record<string, string[]> = {
-  idle: ["...", "z z z", "mrrp", "*yawn*", "hmm", "..."],
-  curious: ["?", "oh?", "👀", "what's that", "sniff sniff"],
-  run: ["!", "hey!", "wait!", "prey detected", "gotta go"],
-  pounce: ["GOTCHA", "⚡", "surprise!", "hah!"],
-  catch: ["prrt ♪", "got it", "mine now", "🐾", "mrrp~"],
-  aloof: ["whatever", "not interested", "...", "busy", "go away"],
-  zoomies: ["ZOOM", "⚡⚡", "ZOOMIES", "weeeee", "YEET"],
-  sleep: ["z z z", "purr~", "zzz...", "mmmrr"],
-  sit: ["*observes*", "👁️", "watching", "hmm", "*judges you*"],
-  startle: ["wut?!", "🙀", "kya!", "ruuun!", "!!"],
-  phantom: ["👀!?", "what was that?", "a bug?!", "ghost!", "did u see that"],
-  groom: ["*lick*", "lookin good", "grooming time", "*baths*"],
-  play: ["got it?", "catch catch", "mine", "pounce?", "*tail swish*"],
-  hunting: ["🪰", "a fly?!", "i see you", "gotcha", "*intense stare*"],
-  frot: ["mrrr~", "🤭", "*head rubs*", "wall buddy"],
-  push: ["nope", "off you go", "excuse me", "get out", "byeeee"],
-  jump: ["wheee!", "🚀", "YOLO", "geronimo!"],
-  meow: ["MEOW", "MRRROW", "prrp", "mew", "MIAOU"],
-  shake: ["*shakes*", "brr!", "wet cat", "BRRR"],
-  scratch: ["*scratch scratch*", "🐾🐾", "must scratch", "ahhh"],
-  perch: ["*perches*", "king of the bar", "look at me", "🦁"],
-};
-
-function pick(pool: string[]): string {
-  return pool[Math.floor(Math.random() * pool.length)];
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * Math.max(0, Math.min(1, t));
-}
-
 // ── Archetype-specific biases ─────────────────────────────────────────────────
 const ARCHETYPE_PARAMS: Record<CatArchetype, {
-  aloofBase: number;   // base chance to go aloof each check
+  aloofBase: number;
   zoomiesChance: number;
-  groomIdleThresh: number;  // seconds before grooming
-  sleepIdleThresh: number;  // seconds before sleeping
+  groomIdleThresh: number;
+  sleepIdleThresh: number;
   phantomChance: number;
-  startleRadius: number;    // NDC radius that triggers startle
-  frotChance: number;       // chance of frotting at edge vs perching
-  jumpChance: number;       // eagerness to jump (multiplier on double-click)
+  startleRadius: number;
+  frotChance: number;
+  jumpChance: number;
 }> = {
   explorer: { aloofBase: 0.05, zoomiesChance: 0.5, groomIdleThresh: 40, sleepIdleThresh: 80, phantomChance: 0.5, startleRadius: 0.12, frotChance: 0.4, jumpChance: 1.2 },
   sleepy: { aloofBase: 0.10, zoomiesChance: 0.15, groomIdleThresh: 20, sleepIdleThresh: 45, phantomChance: 0.2, startleRadius: 0.15, frotChance: 0.2, jumpChance: 0.6 },
@@ -170,7 +115,6 @@ const ARCHETYPE_PARAMS: Record<CatArchetype, {
 // ── Main class ────────────────────────────────────────────────────────────────
 export class CatPersonality {
   readonly visits: number;
-  readonly moodBias: "lazy" | "normal" | "hyper";
   readonly archetype: CatArchetype;
 
   // 1. Aloofness
@@ -183,105 +127,82 @@ export class CatPersonality {
   private phantomUntil = 0;
   private nextPhantomCheck: number;
 
-  // 3. Frustration
-  private escapeCount = 0;
-  private prevDistance = 0;
-  private escapeDecayTimer = 0;
-
-  // 4. Zoomies
+  // 3. Zoomies
   private zoomies = false;
   private zoomiesUntil = 0;
-  private zoomiesBounces = 0;
-  private zoomiesSide = 1;
   private nextZoomiesCheck: number;
 
-  // 5. Energy
+  // 4. Energy
   private energy = 1.0;
 
-  // 6. Startle / Click Interaction
+  // 5. Startle / Click Interaction
   private startled = false;
   private startledUntil = 0;
   private startleFleeDir = 1;
   private startleCooldownUntil = 0;
   private investigateTargetX: number | null = null;
 
-  // 7. Edge curiosity
-  private edgeCurious = false;
-  private edgeTimer = 0;
-
-  // 8. Idle variety
+  // 6. Idle variety
   private idleVariant: "a" | "b" = "a";
   private nextVariantSwitch: number;
 
-  // 9. Speech bubble
-  private speechText = "";
-  private speechUntil = 0;
-  private nextSpeechCheck: number;
-
-
-
-  // 12. Play reaction
+  // 7. Play reaction
   private playing = false;
   private playingUntil = 0;
-  private nextPlayAt = 0;
 
-  // 13. Frotting / perching at edge
+  // 8. Frotting / perching at edge
   private frotting = false;
   private frottingUntil = 0;
   private frotSide: "left" | "right" = "right";
   private perching = false;
   private perchingUntil = 0;
 
-  // 14. Grooming
+  // 9. Grooming
   private grooming = false;
   private groomingUntil = 0;
 
-  // 15. Click spam push
-  private clicking = false;
+  // 10. Click spam push
   private clickTimes: number[] = [];
   private pushing = false;
   private pushUntil = 0;
 
-  // 16. Scratch / annoyed reaction
+  // 11. Scratch / annoyed reaction
   private scratching = false;
   private scratchingUntil = 0;
 
-  // 17. Shake
+  // 12. Shake
   private shaking = false;
   private shakeUntil = 0;
 
-  // 18. Look direction hint
+  // 13. Look direction hint
   private lookDir: string | null = null;
   private lookDirUntil = 0;
 
-  // 19. Meow
+  // 14. Meow
   private meowing = false;
   private meowUntil = 0;
 
-  // 20. Sprinting (Right click)
+  // 15. Sprinting (Far click)
   private sprinting = false;
   private sprintingUntil = 0;
 
-  // 21. Screen scratch (click-drag vertical gesture)
+  // 16. Screen scratch (click-drag vertical gesture)
   private screenScratching = false;
   private screenScratchPhase: "in" | "loop" | "out" = "in";
   private screenScratchEnteredAt = 0;
-  private screenScratchActiveUntil = 0; // auto-expire if pointer events are missed
+  private screenScratchActiveUntil = 0;
 
-  // 22. Autonomous wandering (when mouse is out of interactive zone)
+  // 17. Autonomous wandering (when mouse is out of interactive zone)
   private autonomousAction: "wander" | "zoomies" | null = null;
   private nextAutonomousCheck = 10 + Math.random() * 10;
 
-  private prevState = "";
   private lastTime = 0;
 
   /** Outputs written each frame — polled by the UI layer. */
   outputCatXNdc = 0;
-  outputSpeechText = "";
 
   constructor() {
     this.visits = incrementVisits();
-    this.moodBias = hourMood();
     this.archetype = readOrCreateArchetype();
 
     const ap = ARCHETYPE_PARAMS[this.archetype];
@@ -289,10 +210,9 @@ export class CatPersonality {
     this.nextPhantomCheck = 18 + Math.random() * 25;
     this.nextZoomiesCheck = 25 + Math.random() * 35;
     this.nextVariantSwitch = 8 + Math.random() * 12;
-    this.nextSpeechCheck = 5 + Math.random() * 10;
-    // Sleepy cats start with less energy
+
     if (this.archetype === "sleepy") this.energy = 0.6;
-    void ap; // used in update()
+    void ap;
   }
 
   /** 0=stranger → 1=best friend (after 5+ visits). */
@@ -316,25 +236,19 @@ export class CatPersonality {
       this.aloof = false;
       this.startled = false;
       this.phantomTargetX = null;
-      this.speechText = pick(SPEECH.push);
-      this.speechUntil = now + 1.5;
       this.clickTimes = [];
       return;
     }
 
     if (clickDist > 0.5) {
-      // Far edge click -> sprint! (chasing the mouse cursor)
+      // Far edge click -> sprint! (chasing cursor)
       this.sprinting = true;
       this.sprintingUntil = this.lastTime + 2.0;
-
       this.aloof = false;
       this.startled = false;
       this.investigateTargetX = null;
-      this.speechText = pick(SPEECH.zoomies);
-      this.speechUntil = this.lastTime + 1.5;
     } else if (clickDist < ap.startleRadius && isCatZoneClick && this.lastTime > this.startleCooldownUntil) {
-      // Click close to the cat X anywhere in the cat zone → startle flee!
-      // This triggers reliably when you click directly below the cat.
+      // Click close to the cat X in the cat zone → startle flee
       this.startled = true;
       this.startledUntil = this.lastTime + 0.9;
       if (catNdcX < -0.65) {
@@ -348,8 +262,6 @@ export class CatPersonality {
       this.phantomTargetX = null;
       this.investigateTargetX = null;
       this.startleCooldownUntil = 0;
-      this.speechText = pick(SPEECH.startle);
-      this.speechUntil = this.lastTime + 0.8;
     } else {
       // Click elsewhere in cat zone → walk over and investigate
       this.investigateTargetX = clickNdcX;
@@ -357,31 +269,25 @@ export class CatPersonality {
       this.aloof = false;
       this.phantomTargetX = null;
       this.startleCooldownUntil = 0;
-      this.speechText = "mrrp?";
-      this.speechUntil = this.lastTime + 0.8;
     }
   }
 
-  /** Call when the user deliberately pokes the cat zone with middle click / shortcut. */
+  /** Call when user middle-clicks in cat zone. */
   onScratchRequest() {
     this.scratching = true;
     this.scratchingUntil = this.lastTime + 1.8;
     this.aloof = false;
     this.startled = false;
     this.phantomTargetX = null;
-    this.speechText = pick(SPEECH.scratch);
-    this.speechUntil = this.lastTime + 1.5;
   }
 
   /**
-   * Call when the user click-drags vertically near the cat (the "screen scratch" gesture).
-   * @param active  true while drag is in progress, false on pointer-up/cancel
+   * Call when user click-drags vertically near the cat.
    */
   onScreenScratch(active: boolean) {
     const now = this.lastTime;
     if (active) {
       if (!this.screenScratching) {
-        // Enter: clear conflicting states, start IN phase
         this.screenScratching = true;
         this.screenScratchPhase = "in";
         this.screenScratchEnteredAt = now;
@@ -393,20 +299,17 @@ export class CatPersonality {
         this.aloof = false;
         this.phantomTargetX = null;
       }
-      // Advance phase: IN for first 0.7s, LOOP after that
       const age = now - this.screenScratchEnteredAt;
       if (age < 0.7) {
         this.screenScratchPhase = "in";
       } else {
         this.screenScratchPhase = "loop";
       }
-      // Keep refreshing the auto-expiry timer while drag is active
-      this.screenScratchActiveUntil = now + 0.35; // expires 350ms after last update
+      this.screenScratchActiveUntil = now + 0.35;
     } else {
-      // Pointer released → play OUT phase briefly then stop
       if (this.screenScratching) {
         this.screenScratchPhase = "out";
-        this.screenScratchActiveUntil = now + 0.7; // give OUT clip ~0.7s to finish
+        this.screenScratchActiveUntil = now + 0.7;
       }
     }
   }
@@ -416,32 +319,24 @@ export class CatPersonality {
     if (Math.abs(dy) > 30 && this.aloof) {
       if (Math.random() < 0.4) this.aloof = false;
     }
-    // Very fast scroll = shake
     if (Math.abs(dy) > 200 && !this.shaking) {
       this.shaking = true;
       this.shakeUntil = this.lastTime + 0.7;
-      this.speechText = pick(SPEECH.shake);
-      this.speechUntil = this.lastTime + 0.7;
     }
   }
 
-  /** Call on keydown (key = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "m" etc.). */
+  /** Call on keydown. */
   onKeyPress(key: string) {
     if (["ArrowUp", "w", "W"].includes(key)) { this.lookDir = "up"; this.lookDirUntil = this.lastTime + 1.2; }
     if (["ArrowDown", "s", "S"].includes(key)) { this.lookDir = "down"; this.lookDirUntil = this.lastTime + 1.2; }
     if (["ArrowLeft", "a", "A"].includes(key)) { this.lookDir = "left"; this.lookDirUntil = this.lastTime + 1.2; }
     if (["ArrowRight", "d", "D"].includes(key)) { this.lookDir = "right"; this.lookDirUntil = this.lastTime + 1.2; }
     if (key === "m" || key === "M") {
-      // Press M to make the cat meow
       this.meowing = true;
       this.meowUntil = this.lastTime + 1.0;
-      this.speechText = pick(SPEECH.meow);
-      this.speechUntil = this.lastTime + 1.2;
     }
     if (key === "x" || key === "X") this.onScratchRequest();
   }
-
-
 
   // ─────────────────────────── Main per-frame update ────────────────────────────
 
@@ -458,7 +353,6 @@ export class CatPersonality {
   ): PersonalityState {
     this.lastTime = time;
     this.outputCatXNdc = catXNdc;
-    this.outputSpeechText = "";
 
     if (time > this.sprintingUntil) this.sprinting = false;
 
@@ -468,22 +362,18 @@ export class CatPersonality {
       this.screenScratchPhase = "in";
     }
 
-    // ── 22. Autonomous Behavior (when mouse is high) ──
+    // ── Autonomous Behavior (when mouse is high) ──
     if (mouseIsHigh) {
-      // Clear autonomous states if they expire
       if (this.autonomousAction && time > this.phantomUntil) {
         if (this.autonomousAction === "zoomies") this.zoomies = false;
         this.autonomousAction = null;
         this.phantomTargetX = null;
       }
 
-
-
       // Trigger a new autonomous action
       if (!this.autonomousAction && time > this.nextAutonomousCheck && catState === "idle") {
         this.nextAutonomousCheck = time + 5 + Math.random() * 10;
 
-        // 20% zoomies, 80% wander
         const r = Math.random();
         if (r < 0.20) {
           this.autonomousAction = "zoomies";
@@ -492,17 +382,17 @@ export class CatPersonality {
           this.phantomUntil = time + 3.0;
         } else {
           this.autonomousAction = "wander";
-          this.phantomTargetX = -0.7 + Math.random() * 1.4;
-          this.phantomUntil = time + 4.0;
+          const side = catXNdc > 0.15 ? -1 : catXNdc < -0.15 ? 1 : (Math.random() < 0.5 ? 1 : -1);
+          this.phantomTargetX = side * (0.45 + Math.random() * 0.35);
+          this.phantomUntil = time + 4.5;
         }
       }
     } else {
-      // Mouse is low — interrupt any autonomous behavior!
       if (this.autonomousAction) {
         this.autonomousAction = null;
         this.zoomies = false;
         this.phantomTargetX = null;
-        this.nextAutonomousCheck = time + 2; // slight delay before checking again if mouse goes high
+        this.nextAutonomousCheck = time + 2;
       }
     }
 
@@ -524,15 +414,13 @@ export class CatPersonality {
         if (nearTarget) {
           this.investigateTargetX = null;
           this.startleCooldownUntil = time + 1.5;
-          this.speechText = "got it?";
-          this.speechUntil = time + 1.2;
         }
       }
     }
 
     // ── Effective phantom target ──
     const effectivePhantom = this.zoomies
-      ? (this.startleFleeDir * 0.8) // zoomies just picks a side to run to
+      ? (this.phantomTargetX ?? this.startleFleeDir * 0.8)
       : this.startled
         ? this.startleFleeDir * 0.95
         : this.investigateTargetX !== null
@@ -544,14 +432,12 @@ export class CatPersonality {
     return {
       phantomTargetX: effectivePhantom,
       aloof: this.aloof,
-      arousalBoost: 0, // Not used right now
-      moodBias: this.moodBias,
+      arousalBoost: 0,
       energy: this.energy,
       zoomies: this.zoomies,
       startled: this.startled,
-      edgeCurious: false, // Not used right now
+      edgeCurious: false,
       idleVariant: this.idleVariant,
-      speechText: this.speechText,
       archetype: this.archetype,
       playing: this.playing,
       frotting: this.frotting,

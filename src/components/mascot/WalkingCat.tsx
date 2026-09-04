@@ -36,16 +36,17 @@ import { prepareCatMaterials } from "./CatMaterials";
 import { CatBehaviour } from "./CatBehaviour";
 import { CatFollow } from "./CatFollow";
 import { CatStateMachine } from "./CatStateMachine";
-import { applyProceduralMotion, resetRigToBindPose, resetLocomotionBonesToBindPose } from "./CatProcedural";
 import { CatPersonality } from "./CatPersonality";
-import { CatSpeechBubble } from "./CatSpeechBubble";
+import {
+  applyProceduralMotion,
+  resetRigToBindPose,
+  capturePostMixerBones,
+  restorePostMixerBones,
+} from "./CatProcedural";
 import {
   CLIP_BASE_SPD,
-  C_RUN,
   C_FROT_L,
   C_FROT_R,
-  C_PLAY_TAIL1,
-  C_PLAY_TAIL2,
   C_SCRATCH_GENERIC,
   C_SCRATCH_NECK,
   C_SCRATCH_SOFA_IN,
@@ -122,7 +123,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
   // Play-above: cycles through playful animations when cursor is high on screen
   // Index into PLAY_ABOVE_CLIPS, advances every ~6s
   const playAboveClipIdx = useRef(0);
-  const playAboveNextSwap = useRef(0); 
+  const playAboveNextSwap = useRef(0);
   const playAboveState = useRef<"wait" | "play">("wait");
   const mouseIsHighRef = useRef(false);
 
@@ -171,8 +172,8 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     const d = Math.min(delta, 0.05);
 
     // ── Responsive scale ─────────────────────────────────────────────────
-    const scaleFactor = Math.min(1.0, Math.max(0.4, size.width / 625));
-    const currentScale = 3.25 * scaleFactor; // Increased from 2.75
+    const scaleFactor = Math.min(1.0, Math.max(0.45, size.width / 625));
+    const currentScale = 3.2 * scaleFactor;
 
     if (innerRef.current) {
       innerRef.current.scale.setScalar(currentScale);
@@ -185,7 +186,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     const wall = viewport.width / 2;
     // Keep cat on screen (wall padding)
     const lim = Math.max(0.1, wall - pad);
-    follow.current.setSpeedScale(currentScale / 1.60);
+    follow.current.setSpeedScale(scaleFactor);
 
     // ── 1. Cursor damping ─────────────────────────────────────────────────
     // Smoothly damp cursor X and Y for head look-at IK tracking.
@@ -209,13 +210,9 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     const idleFor = idleForRaw;
 
     // ── 2. Head & eye look-IK ─────────────────────────────────────────────
-    const targetVec = new THREE.Vector3(distance, dampedCursorY.current * 3, 5);
-    targetVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), -outer.rotation.y);
-
-    const rawLookX = THREE.MathUtils.clamp(
-      Math.atan2(targetVec.x, targetVec.z) / (Math.PI / 2), -1, 1);
-    const rawLookY = THREE.MathUtils.clamp(
-      Math.atan2(targetVec.y, Math.hypot(targetVec.x, targetVec.z)) / (Math.PI / 4), -1, 1);
+    const forwardDx = (dampedCursorX.current * wall - follow.current.x) * follow.current.facing;
+    const rawLookX = THREE.MathUtils.clamp(forwardDx / 2.5, -1, 1);
+    const rawLookY = THREE.MathUtils.clamp(dampedCursorY.current, -1, 1);
 
     smoothLookX.current = THREE.MathUtils.damp(smoothLookX.current, rawLookX, 6, d);
     smoothLookY.current = THREE.MathUtils.damp(smoothLookY.current, rawLookY, 6, d);
@@ -288,7 +285,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     // Pre-emptively load clips for states the personality flags as active
     if (persona.grooming) { loader.ensureClip("CAT_Grooming01", mixer); loader.ensureClip("CAT_Grooming02", mixer); loader.ensureClip("CAT_SitCleaningFace_Idle", mixer); }
     if (persona.zoomies) { loader.ensureClip("CAT_RUN_NEUTRAK_NORMAL_LOOP_FL", mixer); }
-    if (persona.playing) { loader.ensureClip(C_PLAY_TAIL1, mixer); loader.ensureClip(C_PLAY_TAIL2, mixer); }
+    if (persona.playing) { loader.ensureClip("CAT_StandHuntingFly_Idle", mixer); loader.ensureClip("CAT_Tail02_Idle", mixer); }
     if (persona.frotting) { loader.ensureClip("CAT_Frotting_L", mixer); loader.ensureClip("CAT_Frotting_R", mixer); }
     if (persona.perching) { loader.ensureClip("CAT_Perch_Idle", mixer); }
     if (persona.pushing) { loader.ensureClip("CAT_PushMiddleToLeft_R", mixer); }
@@ -398,23 +395,22 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     // ── 10. Body rotation ─────────────────────────────────────────────────
     // When turning, we lock the base rotation (leave it at the old direction) 
     // and let the animation visually rotate the body 180 degrees.
+    let justFinishedTurn = false;
     if (state === "screenscratch") {
-      // Override: lerp to face-screen angle.
-      // The cat model faces +X at rotation.y=0 (right side to camera at +Z).
-      // Rotating by -PI/2 turns it to face the camera directly (front-facing).
-      // We offset from the current side-facing base to avoid a 180° flip.
+      // Rotate the cat so its front/paws face the camera screen directly (+Z)
+      // When facing right (sideBase=0), rotate -PI/2 to point +X to +Z.
+      // When facing left (sideBase=PI), rotate +PI/2 (to 1.5*PI) to point -X around to +Z.
       const sideBase = follow.current.facing > 0 ? 0 : Math.PI;
       screenScratchBaseRotY.current = sideBase;
-      const faceScreenAngle = sideBase - Math.PI / 2;
-      outer.rotation.y = THREE.MathUtils.lerp(outer.rotation.y, faceScreenAngle, 8 * d);
+      const faceScreenAngle = follow.current.facing > 0 ? -Math.PI / 2 : 1.5 * Math.PI;
+      outer.rotation.y = THREE.MathUtils.lerp(outer.rotation.y, faceScreenAngle, 12 * d);
       targetRotYRef.current = faceScreenAngle; // keep targetRot in sync
     } else if (machine.current.current !== "turn") {
-      // If we just finished a U-turn, apply a physical translation shift 
-      // to match the animation's visual displacement.
+      // If we just finished a U-turn, snap position and rotation cleanly to match the turn exit pose.
       if (machine.current.previous === "turn" && !turnCorrectedRef.current) {
         const turnDisp = (turnDirRef.current === "L" ? 1.60 : 1.4638) * currentScale;
-        const oldFacing = follow.current.facing;
-        const displacement = turnDisp * oldFacing;
+        const newFacing = follow.current.facing;
+        const displacement = turnDisp * newFacing;
 
         const oldX = follow.current.x;
         const newX = oldX + displacement;
@@ -424,25 +420,25 @@ function CatModel({ refs }: { refs: SharedRefs }) {
 
         follow.current.x = clampedX;
         outer.position.x = clampedX;
+        if (innerRef.current) innerRef.current.position.x = 0;
+        blendOffsetRef.current = 0;
 
-        // Visual offset compensates instantly for the physical jump during the blend.
-        // If we hit the wall, clampedX != newX, so the blend offset naturally adjusts to prevent teleporting!
-        blendOffsetRef.current = (clampedX - oldX) * oldFacing;
-        follow.current.velocity = oldFacing * 3.0;
+        const targetAngle = newFacing > 0 ? 0 : Math.PI;
+        outer.rotation.y = targetAngle;
+        targetRotYRef.current = targetAngle;
 
-        // Since the animation's root bone ALWAYS rotates by +180 degrees internally 
-        // during BOTH U-turns, we MUST cancel it by increasing the container's visual rotation by +180.
-        // If we simply snapped to 0 or PI, the right turn would lerp -180, causing a 360 flip!
-        targetRotYRef.current = outer.rotation.y + Math.PI;
+        const isLocoState = ["walk", "trot", "run", "sprint"].includes(state);
+        follow.current.velocity = isLocoState ? newFacing * 2.0 : 0;
 
         turnCorrectedRef.current = true;
+        justFinishedTurn = true;
       } else if (machine.current.previous === "screenscratch") {
         // Just exited screen scratch — snap targetRot back to the pre-scratch side-facing angle
         targetRotYRef.current = screenScratchBaseRotY.current;
       }
 
-      // Damp rotation smoothly. During the blend, the animation's root rotation (180 -> 0)
-      outer.rotation.y = THREE.MathUtils.lerp(outer.rotation.y, targetRotYRef.current, (Math.abs(follow.current.velocity) > 0.04 ? 10 : 3) * d);
+      // Damp rotation smoothly without slow-motion rotation drift.
+      outer.rotation.y = THREE.MathUtils.lerp(outer.rotation.y, targetRotYRef.current, 14 * d);
     }
 
     const spd = Math.abs(follow.current.velocity);
@@ -479,7 +475,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     // Special case: frot uses side-specific clip; play overrides idle
     const targetClip = state === "frot" ? frotClip
       : playAboveClip ? playAboveClip
-      : rawClip;
+        : rawClip;
 
     // Ensure this target clip is loaded (may be on-demand)
     const loadedClip = loader.ensureClip(targetClip, mixer);
@@ -542,7 +538,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     blendOffsetRef.current = THREE.MathUtils.lerp(blendOffsetRef.current, 0, (isMoving ? 10 : 8) * d);
 
     const isCurrentClipTurn = TURN_CLIPS.includes(clip);
-    const snapWeights = freshStartle;
+    const snapWeights = freshStartle || justFinishedTurn;
 
     actionMapRef.current.forEach((act, name) => {
       const tw = name === clip ? 1 : 0;
@@ -551,7 +547,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
         act.enabled = tw > 0;
         act.setEffectiveWeight(tw);
       } else {
-        const lerpSpeed = isCurrentClipTurn ? 16 : (isMoving ? 10 : 8);
+        const lerpSpeed = isCurrentClipTurn ? 16 : 14;
         let newWeight = THREE.MathUtils.lerp(act.getEffectiveWeight(), tw, lerpSpeed * d);
         if (newWeight < 0.005 && tw === 0) {
           newWeight = 0;
@@ -563,12 +559,12 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       }
 
       if (isMoving && tw > 0 && CLIP_BASE_SPD[name]) {
-        let ts = spd / CLIP_BASE_SPD[name];
-        if (persona.startled && name === C_RUN) ts *= 1.1;
-        act.timeScale = THREE.MathUtils.clamp(ts, 0.3, state === "sprint" ? 3.0 : 2.2);
+        const naturalSpeed = CLIP_BASE_SPD[name] * scaleFactor;
+        const ts = naturalSpeed > 0 ? spd / naturalSpeed : 1.0;
+        act.timeScale = THREE.MathUtils.clamp(ts, 0.85, 1.25);
       } else if (tw > 0) {
         if (name === "CAT_StandTurnToTrot180L" || name === "CAT_StandTurnToTrot180R") {
-          act.timeScale = 1.2; // Speed up fast U-turn animation slightly (was 1.8x)
+          act.timeScale = 1.2;
         } else {
           act.timeScale = 1.0;
         }
@@ -581,20 +577,27 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       nextBlink.current = time + 2.8 + Math.random() * 3.6;
     }
 
-    // Reset locomotion bones to bind pose before mixer updates
-    resetLocomotionBonesToBindPose(rig);
+    // Restore animated bones (spine, neck, head) to pure mixer state from previous frame
+    restorePostMixerBones(rig);
 
     // Advance mixer with the newly assigned clip weights
     mixer.update(d);
 
     // ── 14. Procedural bones ──────────────────────────────────────────────
-    const blend = machine.current.blend(time);
-    const base = { rig, time, lookX, lookY, blink: time < blinkUntil.current, talking: false, frotSide: frotSideRef.current };
+    capturePostMixerBones(rig);
     resetRigToBindPose(rig);
-    if (blend < 1) {
-      applyProceduralMotion({ ...base, state: machine.current.previous, weight: 1 - blend });
-    }
-    applyProceduralMotion({ ...base, state, weight: blend });
+
+    // Apply procedural motion cleanly once without compounding rotations
+    applyProceduralMotion({
+      rig,
+      state,
+      time,
+      lookX,
+      lookY,
+      blink: time < blinkUntil.current,
+      talking: false,
+      frotSide: frotSideRef.current,
+    });
 
     if (innerRef.current) {
       innerRef.current.position.x = blendOffsetRef.current;
@@ -613,7 +616,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
 // ── BottomCatCanvas ────────────────────────────────────────────────────────────
 function BottomCatCanvas() {
   const personality = useRef(new CatPersonality());
-  const { cursorX, cursorY, lastMove, mouseScreenY, bubbleText, bubbleX } = useCatSensors(personality);
+  const { cursorX, cursorY, lastMove, mouseScreenY } = useCatSensors(personality);
 
   const sharedRefs: SharedRefs = useMemo(() => ({
     cursorX, cursorY, lastMove, mouseScreenY, personality,
@@ -621,26 +624,23 @@ function BottomCatCanvas() {
   }), []);
 
   return (
-    <>
-      <Canvas
-        orthographic
-        shadows={false}
-        gl={{ antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" }}
-        camera={{ position: [0, 0, 5.5], zoom: 54.3, near: -100, far: 200 }}
-        style={{ background: "transparent", pointerEvents: "none" }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(0x000000, 0);
-        }}
-      >
-        <ambientLight intensity={1.4} color="#fff8f0" />
-        <directionalLight position={[5, 8, 4]} intensity={1.8} color="#ffffff" />
-        <directionalLight position={[-3, 4, -2]} intensity={0.5} color="#d6deeb" />
-        <React.Suspense fallback={null}>
-          <CatModel refs={sharedRefs} />
-        </React.Suspense>
-      </Canvas>
-      <CatSpeechBubble catScreenX={bubbleX} text={bubbleText} />
-    </>
+    <Canvas
+      orthographic
+      shadows={false}
+      gl={{ antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: "low-power" }}
+      camera={{ position: [0, 0, 5.5], zoom: 54.3, near: -100, far: 200 }}
+      style={{ background: "transparent", pointerEvents: "none" }}
+      onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
+      }}
+    >
+      <ambientLight intensity={1.4} color="#fff8f0" />
+      <directionalLight position={[5, 8, 4]} intensity={1.8} color="#ffffff" />
+      <directionalLight position={[-3, 4, -2]} intensity={0.5} color="#d6deeb" />
+      <React.Suspense fallback={null}>
+        <CatModel refs={sharedRefs} />
+      </React.Suspense>
+    </Canvas>
   );
 }
 

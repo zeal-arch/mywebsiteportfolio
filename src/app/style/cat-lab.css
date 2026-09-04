@@ -101,7 +101,7 @@
 
 .cat-lab__selection-path {
   opacity: 0.5;
-  font-family: monospace;
+  font-family: var(--font-mono), monospace;
   font-size: 12px;
 }
 
@@ -173,7 +173,7 @@
 
 .cat-lab-card__path {
   font-size: 11px;
-  font-family: monospace;
+  font-family: var(--font-mono), monospace;
   color: var(--body);
   opacity: 0.5;
   word-break: break-all;
@@ -274,7 +274,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--body);
-  font-family: monospace;
+  font-family: var(--font-mono), monospace;
   text-align: right;
   max-width: 180px;
   word-break: break-word;

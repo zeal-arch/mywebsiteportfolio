@@ -15,6 +15,21 @@ const nextConfig: NextConfig = {
     // Add external domains here if you ever use remote images, e.g.:
     // domains: ["example.com"],
   },
+
+  // Set long-term immutable caching headers for static 3D assets & animations
+  async headers() {
+    return [
+      {
+        source: "/cat/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -25,42 +25,41 @@ import { PRELOAD_CLIPS, registerClip } from "./CatClips";
 
 const BASE_PATH = "/cat/animations/";
 
-const ROOT_POSITION_TRACK = "root.position";
-
-function isClipWithAuthoredTravel(name: string) {
-  return name.includes("Cine") || name.includes("StandTurnToTrot180");
+function isLocomotionLoopClip(name: string) {
+  const upper = name.toUpperCase();
+  const isLoco = upper.includes("WALK") || upper.includes("TROT") || upper.includes("RUN");
+  const isTurn = upper.includes("TURN") || upper.includes("UTURN");
+  const isCine = upper.includes("CINE");
+  return isLoco && !isTurn && !isCine;
 }
 
 function prepareClipForMascot(clip: THREE.AnimationClip, name: string) {
   clip.name = name;
 
-  if (isClipWithAuthoredTravel(name)) {
+  // Only freeze horizontal travel on locomotion loop clips to play them in-place.
+  // Idles, turns, jumps, stretches, sits, and reactions MUST retain their authored root positions.
+  if (!isLocomotionLoopClip(name)) {
     return clip;
   }
 
-  // Locomotion files include baked root translation from the source game.
-  // The mascot already moves through CatFollow, so keeping that translation
-  // makes the body drift and snap at loop boundaries. Freeze only the root
-  // position; leg, hip, spine, and root rotation tracks are left untouched.
-  const rootTrack = clip.tracks.find((track) => track.name === ROOT_POSITION_TRACK);
+  const rootTrack = clip.tracks.find((track) => track.name.toLowerCase().endsWith("root.position"));
   if (!rootTrack) return clip;
 
   const values = rootTrack.values as Float32Array;
   if (values.length < 3) return clip;
 
   const x = values[0];
-  const y = values[1];
   const z = values[2];
   for (let i = 0; i < values.length; i += 3) {
     values[i] = x;
-    values[i + 1] = y;
+    // values[i + 1] is Y (vertical bobbing) - preserve natural walking gait!
     values[i + 2] = z;
   }
 
   return clip;
 }
 
-export interface CatAnimationLoader {
+interface CatAnimationLoader {
   preload: (mixer: THREE.AnimationMixer) => void;
   ensureClip: (name: string, mixer: THREE.AnimationMixer) => THREE.AnimationClip | null;
   getClip: (name: string) => THREE.AnimationClip | null;
@@ -158,8 +157,21 @@ export function useCatAnimationLoader(
         if (preloadPendingRef.current <= 0) readyRef.current = true;
       };
 
-      for (const name of PRELOAD_CLIPS) {
-        fetchClip(name, mixer, onOne);
+      // Load essential clips with controlled concurrency (2 streams at a time)
+      // so we don't saturate network sockets on slow connections
+      let index = 0;
+      const concurrency = 2;
+      const next = () => {
+        if (index >= PRELOAD_CLIPS.length) return;
+        const name = PRELOAD_CLIPS[index++];
+        fetchClip(name, mixer, () => {
+          onOne();
+          next();
+        });
+      };
+
+      for (let i = 0; i < Math.min(concurrency, PRELOAD_CLIPS.length); i++) {
+        next();
       }
     },
     [fetchClip],
