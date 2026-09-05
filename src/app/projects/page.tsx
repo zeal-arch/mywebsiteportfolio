@@ -21,7 +21,7 @@ const PROJECTS = [
       "Download high-quality YouTube videos directly in your browser. Extraction is powered by server-side code, while audio & video stream merging runs purely client-side using WebAssembly FFmpeg (Libav.js) on a sandboxed virtual disk (OPFS).",
     tags: ["Next.js", "TypeScript", "WebAssembly", "FFmpeg"],
     link: "https://canidownload.vercel.app/",
-    image: "/projects/vortex.png",
+    image: "/projects/vortex.webp",
   },
   {
     id: 2,
@@ -30,7 +30,7 @@ const PROJECTS = [
       "A powerful web-based tool to convert images and live camera feeds into highly customizable ASCII art. Includes live presets like CRT Terminal, Matrix Code, and Halftone Print with granular density and scale controls.",
     tags: ["React", "TypeScript", "Canvas API", "TailwindCSS"],
     link: "https://asciistudioedit.vercel.app/",
-    image: "/projects/ascii.png",
+    image: "/projects/ascii.webp",
   },
   {
     id: 3,
@@ -39,7 +39,7 @@ const PROJECTS = [
       "A robust Chrome Extension for multi-site video extraction. Detects streams and allows downloading of formats up to 4K (VP9/H.264) with built-in audio merging.",
     tags: ["JavaScript", "Chrome Extension API", "HTML/CSS"],
     link: "https://github.com/zeal-arch/Detector",
-    image: "/projects/detector.png",
+    image: "/projects/detector.webp",
   },
 ];
 
@@ -70,7 +70,7 @@ export default function ProjectsPage() {
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                    loading="lazy"
+                    priority={project.id === 1}
                   />
                 </div>
               )}

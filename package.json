@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "deadcode": "knip",
-    "compress:models": "node scripts/compress-models.mjs"
+    "compress:models": "node scripts/compress-models.mjs",
+    "compress:images": "node scripts/compress-images.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

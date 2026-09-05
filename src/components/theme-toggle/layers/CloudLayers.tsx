@@ -103,7 +103,7 @@ export function FrontCloudsLayer({ visualState }: LayerProps) {
         style={{ willChange: 'filter' }}
       >
         <g transform="translate(0, 41.11) scale(0.14245)">
-          <image href="/theme-toggle/04-front-clouds.svg" x="0" y="700" width="4212" height="1328" />
+          <image href="/theme-toggle/04-front-clouds.webp" x="0" y="700" width="4212" height="1328" />
         </g>
       </motion.g>
     </motion.g>

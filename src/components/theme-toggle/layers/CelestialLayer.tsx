@@ -141,9 +141,9 @@ export function CelestialLayer({ visualState }: LayerProps) {
             filter="url(#theme-moon-glow-filter-celestial)"
             opacity={0.6}
           />
-          {/* External Moon PNG */}
+          {/* External Moon WebP */}
           <g transform="scale(0.13) translate(-600, -500)">
-            <image href="/theme-toggle/moon.png" width="1536" height="1024" />
+            <image href="/theme-toggle/moon.webp" width="1536" height="1024" />
           </g>
         </g>
       </motion.g>
