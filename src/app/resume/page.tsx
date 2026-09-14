@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Briefcase, GraduationCap, Code2, Download } from "lucide-react";
+import { Briefcase, GraduationCap, Code2, ExternalLink, Download } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -28,13 +28,23 @@ export default function ResumePage() {
               Full-Stack AI Software Engineer & M.Sc. Computer Science Candidate
             </p>
           </div>
-          <a
-            href="/resume.pdf"
-            download="Zealous_Sebastian_Resume.pdf"
-            className="btn-primary self-start sm:self-auto"
-          >
-            <Download size={14} /> DOWNLOAD RESUME
-          </a>
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              <ExternalLink size={14} /> VIEW PDF
+            </a>
+            <a
+              href="/resume.pdf"
+              download="Zealous_Sebastian_Resume.pdf"
+              className="btn-secondary"
+            >
+              <Download size={14} /> DOWNLOAD
+            </a>
+          </div>
         </div>
 
         <div className="flex flex-col gap-10">
@@ -222,18 +232,41 @@ export default function ResumePage() {
             <div className="flex flex-wrap gap-2.5 pl-1 pt-1">
               {[
                 { title: "Agentic Prompt Engineering", date: "August 2026" },
-                { title: "Microsoft Certified: Azure Fundamentals (AZ-900)", date: "February 2025" },
+                {
+                  title: "Microsoft Certified: Azure Fundamentals (AZ-900)",
+                  date: "February 2025",
+                  url: "/badge323206612753158849130365751.pdf",
+                },
                 { title: "MICE — C & C++ Programming", date: "November 2019" },
-              ].map((cert) => (
-                <div
-                  key={cert.title}
-                  className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-(--surface) dark:bg-[#131820]/90 border border-black/8 dark:border-white/10 hover:border-(--primary-blue)/30 dark:hover:border-white/20 text-foreground text-xs sm:text-[13px] font-normal transition-all duration-300 hover:-translate-y-0.5 shadow-xs"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-(--primary-blue)" />
-                  <span>{cert.title}</span>
-                  <span className="text-foreground/50 text-[11px] font-normal">· {cert.date}</span>
-                </div>
-              ))}
+              ].map((cert) => {
+                if (cert.url) {
+                  return (
+                    <a
+                      key={cert.title}
+                      href={cert.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-(--surface) dark:bg-[#131820]/90 border border-black/8 dark:border-white/10 hover:border-(--primary-blue)/40 dark:hover:border-white/30 text-foreground text-xs sm:text-[13px] font-normal transition-all duration-300 hover:-translate-y-0.5 shadow-xs"
+                      title="View Certificate PDF"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-(--primary-blue)" />
+                      <span className="group-hover:text-(--primary-blue) transition-colors">{cert.title}</span>
+                      <span className="text-foreground/50 text-[11px] font-normal">· {cert.date}</span>
+                      <ExternalLink size={12} className="text-foreground/40 group-hover:text-(--primary-blue) transition-colors ml-0.5" />
+                    </a>
+                  );
+                }
+                return (
+                  <div
+                    key={cert.title}
+                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-(--surface) dark:bg-[#131820]/90 border border-black/8 dark:border-white/10 hover:border-(--primary-blue)/30 dark:hover:border-white/20 text-foreground text-xs sm:text-[13px] font-normal transition-all duration-300 hover:-translate-y-0.5 shadow-xs"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-(--primary-blue)" />
+                    <span>{cert.title}</span>
+                    <span className="text-foreground/50 text-[11px] font-normal">· {cert.date}</span>
+                  </div>
+                );
+              })}
             </div>
           </section>
         </div>
