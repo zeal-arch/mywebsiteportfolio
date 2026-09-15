@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
     // domains: ["example.com"],
   },
 
+  compress: true,
+  poweredByHeader: false,
+
   // Set long-term immutable caching headers for static assets, images & animations
   async headers() {
     return [
@@ -43,6 +46,15 @@ const nextConfig: NextConfig = {
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/resume.pdf",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },

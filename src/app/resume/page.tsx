@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Briefcase, GraduationCap, Code2, ExternalLink, Download } from "lucide-react";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "Resume",
   description:

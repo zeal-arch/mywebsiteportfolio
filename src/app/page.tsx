@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import HomePage from "@/app/home/HomePage";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "Zealous Sebastian",
   description:

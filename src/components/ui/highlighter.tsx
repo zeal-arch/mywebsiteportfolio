@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 import type React from "react"
 import { useInView } from "motion/react"
 import { annotate } from "rough-notation"
@@ -48,10 +48,21 @@ export function Highlighter({
   // If isView is false, always show. If isView is true, wait for inView
   const shouldShow = !isView || isInView
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const element = elementRef.current
     let annotation: RoughAnnotation | null = null
     let resizeObserver: ResizeObserver | null = null
+    let rafId: number | null = null
+
+    const handleResize = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => {
+        if (annotation) {
+          annotation.hide()
+          annotation.show()
+        }
+      })
+    }
 
     if (shouldShow && element) {
       const annotationConfig = {
@@ -68,20 +79,20 @@ export function Highlighter({
       annotation = currentAnnotation
       currentAnnotation.show()
 
-      resizeObserver = new ResizeObserver(() => {
-        currentAnnotation.hide()
-        currentAnnotation.show()
-      })
-
+      resizeObserver = new ResizeObserver(handleResize)
       resizeObserver.observe(element)
-      resizeObserver.observe(document.body)
+      window.addEventListener("resize", handleResize, { passive: true })
     }
 
     return () => {
-      annotation?.remove()
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (annotation) {
+        annotation.remove()
+      }
       if (resizeObserver) {
         resizeObserver.disconnect()
       }
+      window.removeEventListener("resize", handleResize)
     }
   }, [
     shouldShow,

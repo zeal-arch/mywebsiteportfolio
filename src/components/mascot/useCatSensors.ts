@@ -37,20 +37,43 @@ export function useCatSensors(
   useEffect(() => {
     const CAT_ZONE_HEIGHT = 180; // px from bottom
 
-    const onMove = (clientX: number, clientY: number) => {
-      cursorX.current  = Math.max(0, Math.min(1, clientX / window.innerWidth)) * 2 - 1;
-      // Clamp cursorY to max +0.4 upward so the cat never cranes its neck/spine
-      // to extremes when the cursor is near the browser chrome (tab bar, address bar).
-      const rawY = -((clientY / window.innerHeight) * 2 - 1);
-      cursorY.current      = Math.min(0.4, rawY);
-      // Track raw screen Y fraction (0=top, 1=bottom) for interactive/idle threshold
-      mouseScreenY.current = clientY / window.innerHeight;
-      lastMove.current     = performance.now();
+    let winW = typeof window !== "undefined" ? window.innerWidth : 1920;
+    let winH = typeof window !== "undefined" ? window.innerHeight : 1080;
+
+    let moveRaf: number | null = null;
+    let pendingClientX = 0;
+    let pendingClientY = 0;
+    let hasPendingMove = false;
+
+    const onResize = () => {
+      winW = window.innerWidth || 1920;
+      winH = window.innerHeight || 1080;
     };
 
-    const onMouseMove = (e: MouseEvent) => onMove(e.clientX, e.clientY);
+    const flushMove = () => {
+      moveRaf = null;
+      if (!hasPendingMove) return;
+      hasPendingMove = false;
+
+      cursorX.current = Math.max(0, Math.min(1, pendingClientX / winW)) * 2 - 1;
+      const rawY = -((pendingClientY / winH) * 2 - 1);
+      cursorY.current = Math.min(0.4, rawY);
+      mouseScreenY.current = pendingClientY / winH;
+      lastMove.current = performance.now();
+    };
+
+    const scheduleMove = (clientX: number, clientY: number) => {
+      pendingClientX = clientX;
+      pendingClientY = clientY;
+      hasPendingMove = true;
+      if (moveRaf === null) {
+        moveRaf = requestAnimationFrame(flushMove);
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => scheduleMove(e.clientX, e.clientY);
     const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches.length > 0) scheduleMove(e.touches[0].clientX, e.touches[0].clientY);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -59,22 +82,21 @@ export function useCatSensors(
 
     // ── Single click ────────────────────────────────────────────────────
     const onClick = (clientX: number, clientY: number) => {
-      if (clientY < window.innerHeight - CAT_ZONE_HEIGHT) return;
-      const ndcX = Math.max(0, Math.min(1, clientX / window.innerWidth)) * 2 - 1;
-      const isCatZoneClick = true;
-      personality.current.onScreenClick(ndcX, personality.current.outputCatXNdc, isCatZoneClick);
+      if (clientY < winH - CAT_ZONE_HEIGHT) return;
+      const ndcX = Math.max(0, Math.min(1, clientX / winW)) * 2 - 1;
+      personality.current.onScreenClick(ndcX, personality.current.outputCatXNdc, true);
     };
 
     const onMouseDown = (e: MouseEvent) => {
       if (e.button === 0) onClick(e.clientX, e.clientY);
-      if (e.button === 1 && e.clientY >= window.innerHeight - CAT_ZONE_HEIGHT) {
+      if (e.button === 1 && e.clientY >= winH - CAT_ZONE_HEIGHT) {
         personality.current.onScratchRequest();
       }
     };
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        onMove(e.touches[0].clientX, e.touches[0].clientY);
+        scheduleMove(e.touches[0].clientX, e.touches[0].clientY);
         onClick(e.touches[0].clientX, e.touches[0].clientY);
       }
     };
@@ -91,7 +113,7 @@ export function useCatSensors(
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      if (e.clientY < window.innerHeight - CAT_ZONE_HEIGHT) return;
+      if (e.clientY < winH - CAT_ZONE_HEIGHT) return;
       dragState.active  = true;
       dragState.startY  = e.clientY;
       dragState.catNdcX = personality.current.outputCatXNdc;
@@ -100,7 +122,7 @@ export function useCatSensors(
     const onPointerMove = (e: PointerEvent) => {
       if (!dragState.active || e.buttons === 0) return;
       const dy = Math.abs(e.clientY - dragState.startY);
-      const pressNdcX = Math.max(0, Math.min(1, e.clientX / window.innerWidth)) * 2 - 1;
+      const pressNdcX = Math.max(0, Math.min(1, e.clientX / winW)) * 2 - 1;
       const distToCat = Math.abs(pressNdcX - dragState.catNdcX);
       if (dy > 30 && distToCat < 0.25) {
         personality.current.onScreenScratch(true);
@@ -124,32 +146,35 @@ export function useCatSensors(
       }
     };
 
-    window.addEventListener("mousemove",    onMouseMove,   { passive: true });
-    window.addEventListener("touchmove",    onTouchMove,   { passive: true });
-    window.addEventListener("wheel",        onWheel,       { passive: true });
-    window.addEventListener("mousedown",    onMouseDown,   { passive: true });
-    window.addEventListener("touchstart",   onTouchStart,  { passive: true });
-    window.addEventListener("keydown",      onKeyDown,     { passive: true });
-    window.addEventListener("mouseleave",   onMouseLeave,  { passive: true });
-    document.addEventListener("mouseleave",  onMouseLeave,  { passive: true });
-    window.addEventListener("pointerdown",  onPointerDown, { passive: true });
-    window.addEventListener("pointermove",  onPointerMove, { passive: true });
-    window.addEventListener("pointerup",    onPointerUp,   { passive: true });
-    window.addEventListener("pointercancel",onPointerUp,   { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("mousedown", onMouseDown, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
+    window.addEventListener("mouseleave", onMouseLeave, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
 
     return () => {
-      window.removeEventListener("mousemove",    onMouseMove);
-      window.removeEventListener("touchmove",    onTouchMove);
-      window.removeEventListener("wheel",        onWheel);
-      window.removeEventListener("mousedown",    onMouseDown);
-      window.removeEventListener("touchstart",   onTouchStart);
-      window.removeEventListener("keydown",      onKeyDown);
-      window.removeEventListener("mouseleave",   onMouseLeave);
-      document.removeEventListener("mouseleave",  onMouseLeave);
-      window.removeEventListener("pointerdown",  onPointerDown);
-      window.removeEventListener("pointermove",  onPointerMove);
-      window.removeEventListener("pointerup",    onPointerUp);
-      window.removeEventListener("pointercancel",onPointerUp);
+      if (moveRaf !== null) cancelAnimationFrame(moveRaf);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
     };
   }, [personality]);
 

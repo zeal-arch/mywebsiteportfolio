@@ -101,7 +101,12 @@ body {
   font-family: inherit;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
 }
 
@@ -150,9 +155,7 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 2px 10px rgba(62, 115, 155, 0.15);
 }
 
-.btn-primary:hover {
-  filter: brightness(1.04);
-}
+
 
 .dark .btn-primary {
   background: rgba(179, 194, 203, 0.12);
@@ -162,11 +165,7 @@ h1, h2, h3, h4, h5, h6 {
   backdrop-filter: blur(8px);
 }
 
-.dark .btn-primary:hover {
-  background: rgba(179, 194, 203, 0.18);
-  border-color: rgba(179, 194, 203, 0.35);
-  color: #ffffff;
-}
+
 
 .btn-secondary {
   color: var(--body);
@@ -187,11 +186,7 @@ h1, h2, h3, h4, h5, h6 {
   text-decoration: none;
 }
 
-.btn-secondary:hover {
-  color: var(--primary-blue);
-  background: rgba(62, 115, 155, 0.05);
-  border-color: rgba(62, 115, 155, 0.15);
-}
+
 
 .dark .btn-secondary {
   color: #b3c2cb;
@@ -199,11 +194,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .btn-secondary:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(179, 194, 203, 0.25);
-}
+
 
 @layer base {
   * {
