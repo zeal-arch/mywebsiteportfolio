@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
 import {
   birdsVariants,
@@ -31,7 +31,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
   return (
     <>
       {/* ── Birds (Day only) ── */}
-      <motion.g
+      <m.g
         id={IDS.birds}
         variants={birdsVariants}
         animate={visualState}
@@ -46,10 +46,10 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
           {/* Left Bird */}
           <path id="theme-bird-3" d="M236 118 Q241 114 246 118 Q251 114 256 118" opacity={0.65} />
         </g>
-      </motion.g>
+      </m.g>
 
       {/* ── Day Particles ── */}
-      <motion.g
+      <m.g
         id={`${IDS.particles}-day`}
         variants={particlesDayVariants}
         animate={visualState}
@@ -98,10 +98,10 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
           <circle cx="366" cy="166" r="0.45" />
           <circle cx="442" cy="174" r="0.60" />
         </g>
-      </motion.g>
+      </m.g>
 
       {/* ── Night Particles ── */}
-      <motion.g
+      <m.g
         id={`${IDS.particles}-night`}
         variants={particlesNightVariants}
         animate={visualState}
@@ -185,10 +185,10 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
           <circle cx="480" cy="185" r="0.5" />
           <circle cx="540" cy="175" r="0.4" />
         </g>
-      </motion.g>
+      </m.g>
 
       {/* ── Stars (Night only) ── */}
-      <motion.g
+      <m.g
         id={IDS.stars}
         variants={starsVariants}
         animate={visualState}
@@ -248,10 +248,10 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
           <PremiumStar x={450} y={75} scale={0.045} />
           <PremiumStar x={510} y={110} scale={0.030} />
         </g>
-      </motion.g>
+      </m.g>
 
       {/* ── Shooting Star ── */}
-      <motion.g
+      <m.g
         id={IDS.shootingStar}
         variants={shootingStarVariants}
         animate={visualState}
@@ -286,7 +286,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
             <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
           </g>
         </g>
-      </motion.g>
+      </m.g>
     </>
   )
 }

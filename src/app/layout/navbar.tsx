@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { NAV_LINKS } from "./links";
-import { ThemeCloudToggle } from "@/components/theme-toggle/ThemeCloudToggle";
 import { ZealIcon } from "@/components/icon";
 import { Menu, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+
+// The cloud toggle (SVG scene + animation library) renders nothing until it has mounted, so it is
+// loaded as its own chunk after hydration instead of sitting in the JavaScript every page needs
+// before it becomes interactive. The placeholder is the toggle's own "compact" size: no layout shift.
+const ThemeCloudToggle = dynamic(
+    () => import("@/components/theme-toggle/ThemeCloudToggle").then((mod) => mod.ThemeCloudToggle),
+    { ssr: false, loading: () => <div style={{ width: 140, height: 84 }} /> },
+);
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
@@ -41,6 +48,8 @@ export default function Navbar() {
                             className="md:hidden p-1.5 text-foreground focus:outline-none hover:text-(--primary-blue) rounded-full transition-colors"
                             onClick={() => setIsOpen(!isOpen)}
                             aria-label="Toggle menu"
+                            aria-expanded={isOpen}
+                            aria-controls="mobile-menu"
                         >
                             {isOpen ? <X size={20} /> : <Menu size={20} />}
                         </button>
@@ -48,29 +57,25 @@ export default function Navbar() {
                 </div>
             </nav>
 
-            {/* Mobile Dropdown Menu */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                        className="fixed top-22 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] bg-(--surface) backdrop-blur-xl border border-(--primary-blue)/10 rounded-3xl p-6 shadow-xl z-90 flex flex-col gap-4 md:hidden"
+            {/* Mobile Dropdown Menu: a plain CSS fade/slide (same 0.2 s motion as before) */}
+            <div
+                id="mobile-menu"
+                inert={!isOpen}
+                className={`fixed top-22 left-1/2 -translate-x-1/2 w-[calc(100%-40px)] bg-(--surface) backdrop-blur-xl border border-(--primary-blue)/10 rounded-3xl p-6 shadow-xl z-90 flex flex-col gap-4 md:hidden transition-[opacity,translate,visibility] duration-200 ${
+                    isOpen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-2.5 pointer-events-none"
+                }`}
+            >
+                {NAV_LINKS.map((link) => (
+                    <Link
+                        key={link.name}
+                        href={link.href}
+                        className="text-foreground text-sm tracking-[0.08em] uppercase py-3 hover:text-(--primary-blue) transition-colors border-b border-black/5 dark:border-white/5 last:border-0"
+                        onClick={() => setIsOpen(false)}
                     >
-                        {NAV_LINKS.map((link) => (
-                            <Link
-                                key={link.name}
-                                href={link.href}
-                                className="text-foreground text-sm tracking-[0.08em] uppercase py-3 hover:text-(--primary-blue) transition-colors border-b border-black/5 dark:border-white/5 last:border-0"
-                                onClick={() => setIsOpen(false)}
-                            >
-                                {link.name}
-                            </Link>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        {link.name}
+                    </Link>
+                ))}
+            </div>
         </>
     );
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: "Resume · Zealous Sebastian",
     description:
       "Resume of Zealous Sebastian — M.Sc. Computer Science graduate and full-stack developer.",
-    url: "https://zealoussebastian.me/resume",
+    url: "/resume",
   },
 };
 

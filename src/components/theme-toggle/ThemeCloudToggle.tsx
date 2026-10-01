@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef } from 'react'
 import ReactDOM from 'react-dom'
 import { useTheme } from 'next-themes'
-import { useReducedMotion, motion } from 'framer-motion'
+import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion'
 import { buttonVariants } from './theme-toggle.motion'
 import { SIZES } from './theme-toggle.constants'
 import { CloudToggleSvg } from './CloudToggleSvg'
@@ -59,7 +59,8 @@ export function ThemeCloudToggle({
   }
 
   return (
-    <motion.button
+    <LazyMotion features={domAnimation} strict>
+    <m.button
       type="button"
       id="theme-cloud-toggle-btn"
       aria-pressed={mounted ? isDark : undefined}
@@ -87,7 +88,8 @@ export function ThemeCloudToggle({
           isReducedMotion={isReducedMotion}
         />
       </ClosedShadowRoot>
-    </motion.button>
+    </m.button>
+    </LazyMotion>
   )
 }
 

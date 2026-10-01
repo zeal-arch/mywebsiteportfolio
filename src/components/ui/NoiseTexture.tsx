@@ -1,133 +1,125 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 
-const emptySubscribe = () => () => {};
+import { GRAIN_DARK, GRAIN_LIGHT, GRAIN_TILE, grainPixels, type GrainSpec } from "@/lib/film-grain";
 
 interface NoiseTextureProps {
-  opacity?: number;
-  lightOpacity?: number;
-  darkOpacity?: number;
   className?: string;
-  type?: "uniform" | "vignette";
-  lightColor?: [number, number, number]; // [R, G, B]
-  darkColor?: [number, number, number];  // [R, G, B]
+  /** Grain strength. 1 = calibrated to the reference prints; 0.5 = half as strong. */
+  intensity?: number;
+  /** Size of one grain in CSS pixels. 1 looks the same on every screen density. */
+  grainSize?: number;
 }
 
-export default function NoiseTexture({
-  opacity,
-  lightOpacity = 0.055,
-  darkOpacity = 0.06,
-  className = "",
-  type = "uniform",
-  lightColor = [54, 42, 30], // Warm umber paper grain tailored for #faf4e9
-  darkColor = [255, 255, 255], // Pure crisp white for dark mode (#101010)
-}: NoiseTextureProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { resolvedTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
+type Theme = "light" | "dark";
 
-  const isDark = mounted
-    ? resolvedTheme === "dark"
-    : typeof document !== "undefined" && document.documentElement.classList.contains("dark");
+const SPECS: Record<Theme, GrainSpec> = { light: GRAIN_LIGHT, dark: GRAIN_DARK };
 
-  const activeOpacity = opacity !== undefined ? opacity : (isDark ? darkOpacity : lightOpacity);
-  const activeColor = isDark ? darkColor : lightColor;
+/* ── One seamless grain tile as a PNG blob URL ─────────────────────────
+   The tile is generated once (~15-40 ms) and tiled by the browser's
+   compositor as a CSS background: no full-viewport canvas, nothing to
+   repaint on resize or scroll.                                        */
+function renderTile(theme: Theme, intensity: number): Promise<string | null> {
+  const canvas = document.createElement("canvas");
+  canvas.width = GRAIN_TILE;
+  canvas.height = GRAIN_TILE;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return Promise.resolve(null);
+
+  const image = ctx.createImageData(GRAIN_TILE, GRAIN_TILE);
+  image.data.set(grainPixels(GRAIN_TILE, SPECS[theme], intensity));
+  ctx.putImageData(image, 0, 0);
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/png");
+  });
+}
+
+/* Run when the main thread is idle (or after `timeout` ms at the latest), so tile generation
+   never competes with hydration or input. */
+function whenIdle(task: () => void, timeout: number): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(task, { timeout });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(task, Math.min(timeout, 200));
+  return () => window.clearTimeout(id);
+}
+
+export default function NoiseTexture({ className = "", intensity = 1, grainSize = 1 }: NoiseTextureProps) {
+  const [tiles, setTiles] = useState<Partial<Record<Theme, string>>>({});
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    let cancelled = false;
+    const root = document.documentElement;
+    const started = new Set<Theme>();
+    const cancels: Array<() => void> = [];
+    const urls: string[] = [];
+    const currentTheme = (): Theme => (root.classList.contains("dark") ? "dark" : "light");
 
-    // Generate a 256x256 tile of themed noise
-    const TILE_SIZE = 256;
-    const tileCanvas = document.createElement("canvas");
-    tileCanvas.width = TILE_SIZE;
-    tileCanvas.height = TILE_SIZE;
-    const tileCtx = tileCanvas.getContext("2d");
-
-    if (tileCtx) {
-      const image = tileCtx.createImageData(TILE_SIZE, TILE_SIZE);
-      const data = image.data;
-      const [r, g, b] = activeColor;
-
-      for (let i = 0; i < data.length; i += 4) {
-        // Lower density to 15% to prevent pixel clumping/blobs
-        const isOn = Math.random() > 0.85;
-
-        if (isOn) {
-          data[i] = r;     // R
-          data[i + 1] = g; // G
-          data[i + 2] = b; // B
-          data[i + 3] = 255; // Alpha
-        } else {
-          data[i] = 0;
-          data[i + 1] = 0;
-          data[i + 2] = 0;
-          data[i + 3] = 0;
-        }
+    const build = async (theme: Theme) => {
+      if (cancelled || started.has(theme)) return;
+      started.add(theme);
+      const url = await renderTile(theme, intensity);
+      if (!url) return;
+      if (cancelled) {
+        URL.revokeObjectURL(url);
+        return;
       }
-      tileCtx.putImageData(image, 0, 0);
-    }
-
-    const pattern = tileCtx ? ctx.createPattern(tileCanvas, "repeat") : null;
-
-    const render = (force = false) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      const newWidth = Math.floor(rect.width * dpr);
-      const newHeight = Math.floor(rect.height * dpr);
-
-      // ONLY re-render if dimensions changed or forced
-      if (force || canvas.width !== newWidth || canvas.height !== newHeight) {
-        canvas.width = newWidth;
-        canvas.height = newHeight;
-      }
-
-      if (pattern) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = pattern;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
+      urls.push(url);
+      setTiles((prev) => ({ ...prev, [theme]: url }));
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-      requestAnimationFrame(() => render(false));
-    });
+    // 1. The theme on screen, as soon as the page is idle.
+    // 2. Then the other theme in the background, so switching themes shows its grain instantly.
+    const first = currentTheme();
+    const second: Theme = first === "dark" ? "light" : "dark";
+    cancels.push(
+      whenIdle(() => {
+        void build(first).then(() => {
+          if (!cancelled) cancels.push(whenIdle(() => void build(second), 4000));
+        });
+      }, 1500),
+    );
 
-    resizeObserver.observe(canvas);
-    render(true);
+    // If the theme is switched before step 2 has run (next-themes toggles the `dark` class on
+    // <html>), build the tile now: waiting for an idle moment showed up as a 2 s delay.
+    const observer = new MutationObserver(() => {
+      const theme = currentTheme();
+      if (theme !== first) void build(theme); // `first` is already scheduled above
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
-      resizeObserver.disconnect();
+      cancelled = true;
+      observer.disconnect();
+      cancels.forEach((cancel) => cancel());
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [activeColor, isDark]);
+  }, [intensity]);
 
-  const maskStyle =
-    type === "vignette"
-      ? {
-          WebkitMaskImage: "radial-gradient(ellipse at center, black 20%, transparent 100%)",
-          maskImage: "radial-gradient(ellipse at center, black 20%, transparent 100%)",
-        }
-      : {};
+  const size = `${GRAIN_TILE * grainSize}px`;
+  const layer = (theme: Theme) => ({
+    backgroundImage: tiles[theme] ? `url(${tiles[theme]})` : undefined,
+    backgroundSize: `${size} ${size}`,
+  });
 
   return (
-    <canvas
-      ref={canvasRef}
-      suppressHydrationWarning
-      className={`absolute inset-0 w-full h-full pointer-events-none transition-opacity duration-300 ${className}`}
-      style={{
-        opacity: activeOpacity,
-        ...maskStyle,
-      }}
-    />
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none fixed inset-0 select-none print:hidden ${className}`}
+    >
+      {/* Light theme: warm espresso specks on cream */}
+      <div
+        className="absolute inset-0 opacity-100 transition-opacity duration-500 dark:opacity-0"
+        style={layer("light")}
+      />
+      {/* Dark theme: cool silver specks on charcoal */}
+      <div
+        className="absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100"
+        style={layer("dark")}
+      />
+    </div>
   );
 }

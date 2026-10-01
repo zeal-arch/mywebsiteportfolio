@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
 import { frontCloudVariants } from '../theme-toggle.motion'
 import type { LayerProps, AmbientLayerProps } from '../theme-toggle.types'
@@ -40,13 +40,13 @@ export function FloatingCloudsLayer({ disableAmbientMotion, visualState }: Ambie
           <circle cx="40" cy="16" r="7" />
         </g>
       </defs>
-      <motion.g
+      <m.g
         variants={cloudTintVariants}
         animate={visualState}
         initial="day"
         style={{ willChange: 'filter' }}
       >
-        <motion.g opacity={0.86} animate={disableAmbientMotion ? {} : AMBIENT_DRIFT}>
+        <m.g opacity={0.86} animate={disableAmbientMotion ? {} : AMBIENT_DRIFT}>
           <g id="theme-floating-clouds-inner" opacity={0.95} transform="translate(0, 30) scale(0.59347)">
             {/* Far Left Cloud */}
             <g transform="translate(140, 190) scale(1.0)">
@@ -83,30 +83,30 @@ export function FloatingCloudsLayer({ disableAmbientMotion, visualState }: Ambie
               <use href="#cloud-shape-2" />
             </g>
           </g>
-        </motion.g>
-      </motion.g>
+        </m.g>
+      </m.g>
     </g>
   )
 }
 
 export function FrontCloudsLayer({ visualState }: LayerProps) {
   return (
-    <motion.g
+    <m.g
       id={IDS.frontClouds}
       variants={frontCloudVariants}
       initial="idle"
     >
-      <motion.g
+      <m.g
         variants={cloudTintVariants}
         animate={visualState}
         initial="day"
         style={{ willChange: 'filter' }}
       >
         <g transform="translate(0, 41.11) scale(0.14245)">
-          <image href="/theme-toggle/04-front-clouds.webp" x="0" y="700" width="4212" height="1328" />
+          <image href="/theme-toggle/front-clouds-640.webp" x="0" y="700" width="4212" height="1328" />
         </g>
-      </motion.g>
-    </motion.g>
+      </m.g>
+    </m.g>
   )
 }
 

@@ -19,11 +19,12 @@
  */
 
 import { useRef, useCallback } from "react";
-import { GLTFLoader } from "three-stdlib";
+import { GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import type * as THREE from "three";
 import { PRELOAD_CLIPS, registerClip } from "./CatClips";
 
 const BASE_PATH = "/cat/animations/";
+const RETRY_DELAY_MS = 15_000;
 
 function isLocomotionLoopClip(name: string) {
   const upper = name.toUpperCase();
@@ -72,10 +73,18 @@ export function useCatAnimationLoader(
   const cache    = useRef<Map<string, THREE.AnimationClip>>(new Map());
   const loading  = useRef<Set<string>>(new Set());
   const loadCallbacks = useRef<Map<string, Array<() => void>>>(new Map());
+  // Clip name -> time (ms) before which a failed download is not retried. The frame loop asks for
+  // its clip on every frame, so without this a missing or unreachable file is requested ~60x/s.
+  const retryAfter = useRef<Map<string, number>>(new Map());
   const readyRef = useRef(false);
   const preloadPendingRef = useRef(0);
   const activeMixerRef = useRef<THREE.AnimationMixer | null>(null);
-  const loader   = useRef(new GLTFLoader());
+  // The clips are stored with EXT_meshopt_compression (scripts/compress-models.mjs), so the
+  // loader needs the Meshopt decoder. It still loads uncompressed clips.
+  const loader   = useRef<GLTFLoader | null>(null);
+  if (loader.current === null) {
+    loader.current = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder());
+  }
 
   const registerAction = useCallback(
     (name: string, clip: THREE.AnimationClip, mixer: THREE.AnimationMixer) => {
@@ -117,10 +126,14 @@ export function useCatAnimationLoader(
         }
         return;
       }
+      if (performance.now() < (retryAfter.current.get(name) ?? 0)) {
+        onDone?.();
+        return;
+      }
       loading.current.add(name);
       if (onDone) loadCallbacks.current.set(name, [onDone]);
 
-      loader.current.load(
+      loader.current!.load(
         `${BASE_PATH}${name}.glb`,
         (gltf) => {
           const clip = gltf.animations[0];
@@ -138,6 +151,7 @@ export function useCatAnimationLoader(
         undefined,
         (err) => {
           console.warn(`[CatLoader] Could not load ${name}.glb:`, err);
+          retryAfter.current.set(name, performance.now() + RETRY_DELAY_MS);
           loading.current.delete(name);
           flushCallbacks(name);
         },

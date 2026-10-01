@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { X, Mail, Phone } from "lucide-react";
 import { CONTACT_LINKS } from "@/app/contact/contact";
 
@@ -32,10 +32,11 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   }, [isOpen]);
 
   return (
+    <LazyMotion features={domAnimation} strict>
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-999 flex items-center justify-center p-4">
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -43,7 +44,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             className="absolute inset-0 bg-(--bg)/70 backdrop-blur-md"
           />
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -85,9 +86,10 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>
+    </LazyMotion>
   );
 }

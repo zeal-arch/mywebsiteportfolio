@@ -1,13 +1,13 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
 import { shellDayVariants, shellNightVariants, shellVariants } from '../theme-toggle.motion'
 import type { LayerProps } from '../theme-toggle.types'
 
 export function CloudShellBaseLayer({ visualState }: LayerProps) {
   return (
-    <motion.g
+    <m.g
       id={`${IDS.cloudShell}-base`}
       variants={shellVariants}
       initial="idle"
@@ -95,7 +95,7 @@ export function CloudShellBaseLayer({ visualState }: LayerProps) {
       </defs>
 
       {/* ── Day Shell ── */}
-      <motion.g
+      <m.g
         variants={shellDayVariants}
         animate={visualState}
         initial="day"
@@ -104,10 +104,10 @@ export function CloudShellBaseLayer({ visualState }: LayerProps) {
       >
         <use href={`#${IDS.cloudPath}`} fill="url(#theme-shell-gradient-day)" filter="url(#theme-shell-inner)" />
         <use href={`#${IDS.cloudPath}`} fill="url(#theme-shell-gradient-day)" filter="url(#theme-shell-noise)" opacity=".18" />
-      </motion.g>
+      </m.g>
 
       {/* ── Night Shell ── */}
-      <motion.g
+      <m.g
         variants={shellNightVariants}
         animate={visualState}
         initial="day"
@@ -116,20 +116,20 @@ export function CloudShellBaseLayer({ visualState }: LayerProps) {
       >
         <use href={`#${IDS.cloudPath}`} fill="url(#theme-shell-gradient-night)" filter="url(#theme-shell-inner-night)" />
         <use href={`#${IDS.cloudPath}`} fill="url(#theme-shell-gradient-night)" filter="url(#theme-shell-noise)" opacity=".18" />
-      </motion.g>
-    </motion.g>
+      </m.g>
+    </m.g>
   )
 }
 
 export function CloudShellRimLayer({ visualState }: LayerProps) {
   return (
-    <motion.g
+    <m.g
       id={`${IDS.cloudShell}-rim`}
       variants={shellVariants}
       initial="idle"
     >
       {/* ── Day Rim Borders ── */}
-      <motion.g
+      <m.g
         variants={shellDayVariants}
         animate={visualState}
         initial="day"
@@ -137,10 +137,10 @@ export function CloudShellRimLayer({ visualState }: LayerProps) {
       >
         {/* Uniform 10px inner border clipped to scene */}
         <use href={`#${IDS.cloudPath}`} fill="none" stroke="url(#theme-shell-gradient-day)" strokeWidth="20" clipPath={`url(#${IDS.cloudClip})`} filter="url(#theme-shell-inner)" />
-      </motion.g>
+      </m.g>
 
       {/* ── Night Rim Borders (Polished Metallic Chrome) ── */}
-      <motion.g
+      <m.g
         variants={shellNightVariants}
         animate={visualState}
         initial="day"
@@ -148,7 +148,7 @@ export function CloudShellRimLayer({ visualState }: LayerProps) {
       >
         {/* Uniform 10px inner border clipped to scene */}
         <use href={`#${IDS.cloudPath}`} fill="none" stroke="url(#theme-shell-gradient-night)" strokeWidth="20" clipPath={`url(#${IDS.cloudClip})`} filter="url(#theme-shell-inner-night)" />
-      </motion.g>
-    </motion.g>
+      </m.g>
+    </m.g>
   )
 }

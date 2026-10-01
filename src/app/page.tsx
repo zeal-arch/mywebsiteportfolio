@@ -4,14 +4,14 @@ import HomePage from "@/app/home/HomePage";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Zealous Sebastian",
+  title: "Zealous Sebastian · Full-Stack Developer",
   description:
-    "meow meow",
+    "Full-stack developer crafting clean, purposeful web experiences with Next.js, TypeScript, and modern design.",
   openGraph: {
-    title: "Zealous Sebastian",
+    title: "Zealous Sebastian · Full-Stack Developer",
     description:
-      "meow meow",
-    url: "https://zealoussebastian.me",
+      "Full-stack developer crafting clean, purposeful web experiences with Next.js, TypeScript, and modern design.",
+    url: "/",
   },
 };
 

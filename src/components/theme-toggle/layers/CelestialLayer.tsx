@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
 import { sunVariants, moonVariants } from '../theme-toggle.motion'
 import type { LayerProps } from '../theme-toggle.types'
@@ -70,7 +70,7 @@ export function CelestialLayer({ visualState }: LayerProps) {
       </defs>
 
       {/* ── Sun ── */}
-      <motion.g
+      <m.g
         id={IDS.sun}
         variants={sunVariants}
         animate={visualState}
@@ -121,10 +121,10 @@ export function CelestialLayer({ visualState }: LayerProps) {
             <circle r="16" fill="#FFF7CC" opacity={0.20} />
           </g>
         </g>
-      </motion.g>
+      </m.g>
 
       {/* ── Moon ── */}
-      <motion.g
+      <m.g
         id={IDS.moon}
         variants={moonVariants}
         animate={visualState}
@@ -143,10 +143,10 @@ export function CelestialLayer({ visualState }: LayerProps) {
           />
           {/* External Moon WebP */}
           <g transform="scale(0.13) translate(-600, -500)">
-            <image href="/theme-toggle/moon.webp" width="1536" height="1024" />
+            <image href="/theme-toggle/moon-256.webp" width="1536" height="1024" />
           </g>
         </g>
-      </motion.g>
+      </m.g>
     </>
   )
 }

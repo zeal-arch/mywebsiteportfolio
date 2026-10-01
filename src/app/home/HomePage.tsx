@@ -1,15 +1,11 @@
-"use client";
-
-import React, { useState } from "react";
 import Link from "next/link";
 import { Highlighter } from "@/components/ui/highlighter";
-import { ContactModal } from "@/components/ui/contact-modal";
-import { ArrowUpRight } from "lucide-react";
 import { SOCIAL_LINKS } from "@/app/contact/contact";
+import { ContactButton } from "./ContactButton";
 
+// Server component: the page markup ships as HTML only. The two interactive pieces (the
+// hand-drawn underline and the contact button) are small client components.
 export default function HomePage() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   return (
     <div className="flex-1 flex flex-col w-full min-h-dvh md:h-dvh overflow-y-auto md:overflow-hidden select-none">
       <main className="flex-1 flex items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-28 sm:pt-32 md:pt-0 pb-10 md:pb-0">
@@ -37,9 +33,7 @@ export default function HomePage() {
               <Link href="/projects" className="btn-primary whitespace-nowrap">
                 VIEW PROJECTS
               </Link>
-              <button onClick={() => setIsModalOpen(true)} className="btn-secondary whitespace-nowrap cursor-pointer outline-none">
-                LET&apos;S TALK <ArrowUpRight size={15} />
-              </button>
+              <ContactButton />
             </div>
           </div>
         </div>
@@ -116,7 +110,6 @@ export default function HomePage() {
           INSTAGRAM
         </a>
       </footer>
-      <ContactModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }

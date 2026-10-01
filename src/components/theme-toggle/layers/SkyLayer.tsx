@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
 import { skyDayVariants, skyNightVariants } from '../theme-toggle.motion'
 import type { LayerProps } from '../theme-toggle.types'
@@ -47,7 +47,7 @@ export function SkyLayer({ visualState }: LayerProps) {
       </defs>
 
       {/* ── Day Sky ── */}
-      <motion.g
+      <m.g
         id="theme-sky-day-group"
         variants={skyDayVariants}
         animate={visualState}
@@ -61,10 +61,10 @@ export function SkyLayer({ visualState }: LayerProps) {
         <rect x="86" y="126" width="418" height="5" rx="3" fill="url(#theme-haze-line)" opacity={0.35} filter="url(#theme-sky-soften)" />
         <rect x="142" y="168" width="324" height="4" rx="3" fill="url(#theme-haze-line)" opacity={0.24} filter="url(#theme-sky-soften)" />
         <rect x="108" y="204" width="388" height="5" rx="3" fill="url(#theme-haze-line)" opacity={0.18} filter="url(#theme-sky-soften)" />
-      </motion.g>
+      </m.g>
 
       {/* ── Night Sky ── */}
-      <motion.g
+      <m.g
         id="theme-sky-night-group"
         variants={skyNightVariants}
         animate={visualState}
@@ -73,7 +73,7 @@ export function SkyLayer({ visualState }: LayerProps) {
       >
         <rect width="600" height="360" fill="url(#theme-sky-night)" />
         <rect width="600" height="360" fill="url(#theme-lunar-glow)" />
-      </motion.g>
+      </m.g>
     </g>
   )
 }

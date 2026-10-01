@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: "Projects · Zealous Sebastian",
     description:
       "Selected projects by Zealous Sebastian — Vortex, ASCII Studio Editor, and more.",
-    url: "https://zealoussebastian.me/projects",
+    url: "/projects",
   },
 };
 

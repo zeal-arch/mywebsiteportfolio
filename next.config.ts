@@ -19,11 +19,13 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
 
-  // Set long-term immutable caching headers for static assets, images & animations
+  // Set long-term immutable caching headers for static assets, images & animations.
+  // ":path+" (one or more segments) matches files inside the folder but NOT the folder path itself:
+  // "/projects/:path*" also matched the /projects PAGE, so browsers cached its HTML for a year.
   async headers() {
     return [
       {
-        source: "/cat/:path*",
+        source: "/cat/:path+",
         headers: [
           {
             key: "Cache-Control",
@@ -32,7 +34,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/projects/:path*",
+        source: "/projects/:path+",
         headers: [
           {
             key: "Cache-Control",
@@ -41,7 +43,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/theme-toggle/:path*",
+        source: "/theme-toggle/:path+",
         headers: [
           {
             key: "Cache-Control",
