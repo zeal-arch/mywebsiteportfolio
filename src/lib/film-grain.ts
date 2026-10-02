@@ -81,6 +81,29 @@ export const GRAIN_DARK: GrainSpec = {
   seed: 0x5eed02,
 };
 
+/**
+ * Light theme "amoeba" mask. NOT a visible texture: its alpha says how strongly each grain lets
+ * the blue show through. The tile stays fixed on the page while soft blue blobs drift underneath
+ * it, so the blue flows *through* a static set of grains instead of carrying grain along.
+ * Only grains above `threshold` (in sigmas) get any alpha, so just some grains can turn blue, and
+ * the strong `body` clumps them into the mottled haze of a soft, grainy photo.
+ */
+export interface AmoebaMaskSpec extends Pick<GrainSpec, "softness" | "tail" | "body" | "seed"> {
+  /** Grain value (sigmas) below which a grain never turns blue. */
+  threshold: number;
+  /** Alpha (0-1) per sigma above the threshold. */
+  gain: number;
+}
+
+export const GRAIN_AMOEBA_MASK: AmoebaMaskSpec = {
+  softness: 0.2,
+  tail: 0.5,
+  body: 0.55,
+  seed: 0x5eed03,
+  threshold: -0.35,
+  gain: 0.32,
+};
+
 /** Small, fast, seedable PRNG (mulberry32) returning unsigned 32-bit integers. */
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -237,6 +260,21 @@ export function grainPixels(size: number, spec: GrainSpec, intensity = 1): Uint8
       out[p + 2] = lb;
       out[p + 3] = Math.min(MAX_ALPHA, Math.round(v * lightAlpha));
     }
+  }
+  return out;
+}
+
+/**
+ * RGBA pixels of the amoeba mask tile: white, with alpha = how much blue this grain shows.
+ * Used as a CSS mask, so only the alpha channel matters.
+ */
+export function grainMaskPixels(size: number, spec: AmoebaMaskSpec, intensity = 1): Uint8ClampedArray {
+  const field = grainField(size, { ...GRAIN_LIGHT, ...spec, dust: 0 });
+  const out = new Uint8ClampedArray(size * size * 4);
+  const scale = spec.gain * intensity * 255;
+  for (let i = 0, p = 0; i < field.length; i++, p += 4) {
+    out[p] = out[p + 1] = out[p + 2] = 255;
+    out[p + 3] = Math.min(255, Math.round(Math.max(0, field[i] - spec.threshold) * scale));
   }
   return out;
 }
