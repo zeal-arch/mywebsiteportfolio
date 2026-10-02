@@ -278,3 +278,11 @@ export function grainMaskPixels(size: number, spec: AmoebaMaskSpec, intensity = 
   }
   return out;
 }
+
+export type TileKey = "light" | "dark" | "amoeba";
+
+/** RGBA pixels of any tile, by key: shared by the main-thread fallback and the worker. */
+export function tilePixels(key: TileKey, size: number, intensity: number): Uint8ClampedArray {
+  if (key === "amoeba") return grainMaskPixels(size, GRAIN_AMOEBA_MASK, intensity);
+  return grainPixels(size, key === "light" ? GRAIN_LIGHT : GRAIN_DARK, intensity);
+}

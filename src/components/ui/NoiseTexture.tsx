@@ -2,15 +2,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
-import {
-  GRAIN_AMOEBA_MASK,
-  GRAIN_DARK,
-  GRAIN_LIGHT,
-  GRAIN_TILE,
-  grainMaskPixels,
-  grainPixels,
-  type GrainSpec,
-} from "@/lib/film-grain";
+import { GRAIN_TILE, tilePixels, type TileKey } from "@/lib/film-grain";
+import type { TileRequest, TileResponse } from "@/lib/grain.worker";
 
 interface NoiseTextureProps {
   className?: string;
@@ -22,7 +15,6 @@ interface NoiseTextureProps {
 }
 
 type Theme = "light" | "dark";
-type TileKey = Theme | "amoeba";
 
 /** A generated tile: its blob URL and the edge (in texels) it was generated at. */
 interface Tile {
@@ -32,8 +24,6 @@ interface Tile {
 
 /** The blue mask is a bigger tile than the grain: its soft clumps would show a 512 px repeat. */
 const AMOEBA_MASK_TILE = 1024;
-
-const SPECS: Record<Theme, GrainSpec> = { light: GRAIN_LIGHT, dark: GRAIN_DARK };
 
 /* ── Amoeba layout ─────────────────────────────────────────────────────
    Light theme only. The grain never moves: a static tile is used as a CSS *mask* over a layer of
@@ -102,10 +92,64 @@ const AMOEBAE: ReadonlyArray<{ x: number; y: number; lobes: readonly Lobe[] }> =
 ];
 
 /* ── One seamless grain tile as a PNG blob URL ─────────────────────────
-   The tile is generated once (~15-40 ms) and tiled by the browser's
-   compositor as a CSS background: no full-viewport canvas, nothing to
-   repaint on resize or scroll.                                        */
-function renderTile(key: TileKey, edge: number, intensity: number): Promise<string | null> {
+   The tile is tiled by the browser's compositor as a CSS background: no full-viewport canvas,
+   nothing to repaint on resize or scroll. Generating it costs 20-130 ms of JS (several times that
+   on a phone), so it runs in a Web Worker and the page's main thread never blocks. Browsers
+   without Worker + OffscreenCanvas fall back to generating it here.                            */
+let tileWorker: Worker | null = null;
+let tileWorkerBroken = false;
+let tileRequestId = 0;
+let tileWorkerStop: number | undefined;
+const tileWaiting = new Map<number, (blob: Blob | null) => void>();
+
+function getTileWorker(): Worker | null {
+  if (tileWorkerBroken || typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return null;
+  if (!tileWorker) {
+    try {
+      const worker = new Worker(new URL("../../lib/grain.worker.ts", import.meta.url), { type: "module" });
+      worker.onmessage = ({ data }: MessageEvent<TileResponse>) => {
+        tileWaiting.get(data.id)?.(data.blob);
+        tileWaiting.delete(data.id);
+        // Nothing left to build: let the worker go (it is re-created if a theme switch needs a tile).
+        if (tileWaiting.size === 0) {
+          window.clearTimeout(tileWorkerStop);
+          tileWorkerStop = window.setTimeout(() => {
+            if (tileWaiting.size === 0) {
+              worker.terminate();
+              if (tileWorker === worker) tileWorker = null;
+            }
+          }, 5000);
+        }
+      };
+      worker.onerror = () => {
+        // Fail every waiting request so each one falls back to the main thread.
+        tileWorkerBroken = true;
+        tileWorker = null;
+        tileWaiting.forEach((resolve) => resolve(null));
+        tileWaiting.clear();
+      };
+      tileWorker = worker;
+    } catch {
+      tileWorkerBroken = true;
+      return null;
+    }
+  }
+  window.clearTimeout(tileWorkerStop);
+  return tileWorker;
+}
+
+function renderTileInWorker(key: TileKey, edge: number, intensity: number): Promise<Blob | null> | null {
+  const worker = getTileWorker();
+  if (!worker) return null;
+  const id = ++tileRequestId;
+  return new Promise((resolve) => {
+    tileWaiting.set(id, resolve);
+    const request: TileRequest = { id, key, edge, intensity };
+    worker.postMessage(request);
+  });
+}
+
+function renderTileOnMainThread(key: TileKey, edge: number, intensity: number): Promise<Blob | null> {
   const canvas = document.createElement("canvas");
   canvas.width = edge;
   canvas.height = edge;
@@ -113,16 +157,14 @@ function renderTile(key: TileKey, edge: number, intensity: number): Promise<stri
   if (!ctx) return Promise.resolve(null);
 
   const image = ctx.createImageData(edge, edge);
-  image.data.set(
-    key === "amoeba"
-      ? grainMaskPixels(edge, GRAIN_AMOEBA_MASK, intensity)
-      : grainPixels(edge, SPECS[key], intensity),
-  );
+  image.data.set(tilePixels(key, edge, intensity));
   ctx.putImageData(image, 0, 0);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
 
-  return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/png");
-  });
+async function renderTile(key: TileKey, edge: number, intensity: number): Promise<string | null> {
+  const blob = (await renderTileInWorker(key, edge, intensity)) ?? (await renderTileOnMainThread(key, edge, intensity));
+  return blob ? URL.createObjectURL(blob) : null;
 }
 
 /* Run when the main thread is idle (or after `timeout` ms at the latest), so tile generation
@@ -246,7 +288,7 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
     const runFrom = (i: number) => {
       if (cancelled || i >= queue.length) return;
       cancels.push(
-        whenIdle(() => void build(queue[i]).then(() => runFrom(i + 1)), i === 0 ? 1500 : 4000),
+        whenIdle(() => void build(queue[i]).then(() => runFrom(i + 1)), i === 0 ? 300 : 1000),
       );
     };
     runFrom(0);
