@@ -7,10 +7,8 @@ const PROFILE: Record<string, { max: number; damp: number }> = {
   zoomies:  { max: 4.8, damp: 6.0 },
   trot:     { max: 2.4, damp: 6.5 },
   walk:     { max: 1.3, damp: 6.5 },
-  stalk:    { max: 0.6, damp: 5.0 },
-  pounce:   { max: 4.5, damp: 10.0 },
   turn:     { max: 0.0, damp: 12.0 },
-  startled: { max: 0.0, damp: 14.0 },
+  startled: { max: 3.2, damp: 9.0 },
 };
 
 export class CatFollow {
@@ -23,7 +21,7 @@ export class CatFollow {
     this.speedScale = Math.max(0.5, Math.min(1.5, s));
   }
 
-  update(delta: number, target: number, state: string, stateAge: number, limit: number) {
+  update(delta: number, target: number, state: string, limit: number) {
     const distance = target - this.x;
     const profile  = PROFILE[state];
     const max      = profile ? profile.max * this.speedScale : 0;

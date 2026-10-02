@@ -16,9 +16,9 @@
  * zero and both inks are used, the tile does not tint the page: it only adds texture.
  */
 
-export type RGB = readonly [number, number, number];
+type RGB = readonly [number, number, number];
 
-export interface GrainSpec {
+interface GrainSpec {
   /** Ink of specks darker than the page. */
   darkInk: RGB;
   /** Ink of specks lighter than the page. */
@@ -50,7 +50,7 @@ export const GRAIN_TILE = 512;
  * Luminance SD ~4.3 levels: the cream reference print measures 2.75 after JPEG compression;
  * intensity 0.65 reproduces that exactly.
  */
-export const GRAIN_LIGHT: GrainSpec = {
+const GRAIN_LIGHT: GrainSpec = {
   darkInk: [32, 24, 16],
   lightInk: [255, 254, 250],
   darkGain: 0.021,
@@ -68,7 +68,7 @@ export const GRAIN_LIGHT: GrainSpec = {
  * little headroom below the page colour. Luminance SD ~5.5 levels (dark-teal reference: 6-7 on a
  * brighter base).
  */
-export const GRAIN_DARK: GrainSpec = {
+const GRAIN_DARK: GrainSpec = {
   darkInk: [0, 0, 0],
   lightInk: [215, 222, 230],
   darkGain: 0.26,
@@ -88,14 +88,14 @@ export const GRAIN_DARK: GrainSpec = {
  * Only grains above `threshold` (in sigmas) get any alpha, so just some grains can turn blue, and
  * the strong `body` clumps them into the mottled haze of a soft, grainy photo.
  */
-export interface AmoebaMaskSpec extends Pick<GrainSpec, "softness" | "tail" | "body" | "seed"> {
+interface AmoebaMaskSpec extends Pick<GrainSpec, "softness" | "tail" | "body" | "seed"> {
   /** Grain value (sigmas) below which a grain never turns blue. */
   threshold: number;
   /** Alpha (0-1) per sigma above the threshold. */
   gain: number;
 }
 
-export const GRAIN_AMOEBA_MASK: AmoebaMaskSpec = {
+const GRAIN_AMOEBA_MASK: AmoebaMaskSpec = {
   softness: 0.2,
   tail: 0.5,
   body: 0.55,
@@ -124,7 +124,7 @@ const INV_SD_3_BYTES = 1 / 128;
  * Zero-mean, unit-variance grain field of size x size values. It wraps around at the edges, so the
  * tile repeats seamlessly.
  */
-export function grainField(size: number, spec: GrainSpec): Float32Array {
+function grainField(size: number, spec: GrainSpec): Float32Array {
   const n = size * size;
   const next = mulberry32(spec.seed);
   const field = new Float32Array(n);
@@ -238,7 +238,7 @@ function normalise(field: Float32Array): void {
  * RGBA pixels (non-premultiplied) of one seamless grain tile.
  * `intensity` scales both gains: 1 = calibrated default, 0.5 = half as strong.
  */
-export function grainPixels(size: number, spec: GrainSpec, intensity = 1): Uint8ClampedArray {
+function grainPixels(size: number, spec: GrainSpec, intensity = 1): Uint8ClampedArray {
   const field = grainField(size, spec);
   const out = new Uint8ClampedArray(size * size * 4);
   const [dr, dg, db] = spec.darkInk;
@@ -268,7 +268,7 @@ export function grainPixels(size: number, spec: GrainSpec, intensity = 1): Uint8
  * RGBA pixels of the amoeba mask tile: white, with alpha = how much blue this grain shows.
  * Used as a CSS mask, so only the alpha channel matters.
  */
-export function grainMaskPixels(size: number, spec: AmoebaMaskSpec, intensity = 1): Uint8ClampedArray {
+function grainMaskPixels(size: number, spec: AmoebaMaskSpec, intensity = 1): Uint8ClampedArray {
   const field = grainField(size, { ...GRAIN_LIGHT, ...spec, dust: 0 });
   const out = new Uint8ClampedArray(size * size * 4);
   const scale = spec.gain * intensity * 255;

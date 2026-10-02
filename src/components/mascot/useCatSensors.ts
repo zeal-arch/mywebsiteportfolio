@@ -4,8 +4,7 @@
 // Events handled:
 //  - mousemove / touchmove → cursorX / cursorY refs (NDC)
 //  - mousedown / touchstart → personality.onScreenClick()
-//  - wheel                  → personality.onScroll()
-//  - keydown                → personality.onKeyPress() [WASD / M]
+//  - keydown                → personality.onKeyPress() [X = scratch]
 //  - mouseleave             → cursor tracking reset
 //  - pointerdown/move/up    → personality.onScreenScratch()
 
@@ -76,10 +75,6 @@ export function useCatSensors(
       if (e.touches.length > 0) scheduleMove(e.touches[0].clientX, e.touches[0].clientY);
     };
 
-    const onWheel = (e: WheelEvent) => {
-      personality.current.onScroll(e.deltaY);
-    };
-
     // ── Single click ────────────────────────────────────────────────────
     const onClick = (clientX: number, clientY: number) => {
       if (clientY < winH - CAT_ZONE_HEIGHT) return;
@@ -101,7 +96,7 @@ export function useCatSensors(
       }
     };
 
-    // ── Keyboard (WASD, arrows, M) ────────────────────────────────────────
+    // ── Keyboard (X) ──────────────────────────────────────────────────────
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
       if (tag === "input" || tag === "textarea") return;
@@ -149,7 +144,6 @@ export function useCatSensors(
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("keydown", onKeyDown, { passive: true });
@@ -165,7 +159,6 @@ export function useCatSensors(
       window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("keydown", onKeyDown);

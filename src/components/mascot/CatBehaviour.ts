@@ -1,70 +1,34 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import type { CatState } from "./CatStateMachine";
 
 interface BehaviourInput {
   current: CatState;
-  stateAge: number;
   idleFor: number;
+  /** Distance (world units) from the cat to its effective target. */
   distance: number;
   time: number;
-  lookY?: number;
-  activityPulse?: number;
-  // New personality flags
   playing?: boolean;
   frotting?: boolean;
   perching?: boolean;
   grooming?: boolean;
   pushing?: boolean;
   scratching?: boolean;
-  shaking?: boolean;
   meowing?: boolean;
-  lookDir?: string | null;
   needsTurn?: "L" | "R" | null;
   isTargetBehind?: boolean;
   sprinting?: boolean;
+  startled?: boolean;
+  aloof?: boolean;
 }
 
-type Mood = "lazy" | "normal" | "hyper" | "detective";
-
-const MOOD_PARAMS: Record<Mood, {
-  notice: number;
-  run: number;
-  walk: number;
-  stalk: number;
-  strike: number;
-  pounceIdle: number;
-  catchMin: number; catchMax: number;
-}> = {
-  lazy: { notice: 0.55, run: 7.5, walk: 0.9, stalk: 0.35, strike: 0.9, pounceIdle: 0.9, catchMin: 2.2, catchMax: 3.2 },
-  normal: { notice: 0.30, run: 5.0, walk: 0.55, stalk: 0.22, strike: 1.1, pounceIdle: 0.4, catchMin: 1.0, catchMax: 1.6 },
-  hyper: { notice: 0.14, run: 3.2, walk: 0.35, stalk: 0.16, strike: 1.4, pounceIdle: 0.18, catchMin: 0.35, catchMax: 0.6 },
-  detective: { notice: 0.10, run: 6.5, walk: 0.42, stalk: 0.12, strike: 2.0, pounceIdle: 0.12, catchMin: 1.2, catchMax: 1.8 },
-};
-
+/** Picks the cat's state each frame from the user's input, its personality flags and its own
+ *  stamina / excitement. Pure decision logic: movement and clips are handled elsewhere. */
 export class CatBehaviour {
-  private curiousUntil = 0;
-  private curiousArmed = true;
-
-  private pounceUntil = 0;
-  private pounceArmed = true;
-  private catchUntil = 0;
-
+  // Idle ladder: how long (s) the user must be still before the cat sits, plays with its tail, sleeps.
   private sitAt = 25 + Math.random() * 10;
   private playtailAt = this.sitAt + 18 + Math.random() * 8;
   private sleepAt = this.playtailAt + 30 + Math.random() * 15;
 
-  private arousal = 0;
-  private hyperSince = 0;
-  private calmSince = 0;
-  private detective = false;
   private lastTime = 0;
-  mood: Mood = "normal";
-
-  private prevIdleFor = 0;
-  private noticeUntil = 0;
-
-  // Scratch phase management
-  private scratchPhaseUntil = 0;
 
   // Turn phase management
   private turnUntil = 0;
@@ -73,13 +37,6 @@ export class CatBehaviour {
   // Energy & Excitement
   private stamina = 1.0;
   private excitement = 0.0;
-
-  private resolveMood(): Mood {
-    if (this.detective) return "detective";
-    if (this.arousal > 0.55) return "hyper";
-    if (this.arousal < 0.15) return "lazy";
-    return "normal";
-  }
 
   choose(input: BehaviourInput): CatState {
     const dt = Math.max(0, Math.min(0.1, input.time - this.lastTime || 0));
@@ -111,7 +68,15 @@ export class CatBehaviour {
 
     if (input.time < this.turnUntil) return "turn";
 
+    // 1b. Reactions to the user. All of them stop the cat on the spot (none has a movement profile).
+    // Meow and push wait for a run/sprint to finish: stopping dead from full speed looks wrong.
+    const fastLoco = input.current === "run" || input.current === "sprint";
+    if (input.startled) return "startle";
     if (input.scratching) return "scratch";
+    if (input.pushing && !fastLoco) return "push";
+    if (input.meowing && !fastLoco) return "meow";
+    // A fast cursor right beside the cat: it stops and hunts an imaginary fly.
+    if (input.playing && Math.abs(input.distance) < 2.5 && !fastLoco) return "play";
     if (input.sprinting) {
       this.excitement = 1.0;
       const d = Math.abs(input.distance);
@@ -151,6 +116,10 @@ export class CatBehaviour {
     }
 
     // 3. Resting / Idling
+    if (input.frotting) return "frot";
+    if (input.perching) return "perch";
+    if (input.grooming) return "groom";
+    if (input.aloof) return "sit";
     if (input.idleFor > this.sleepAt) return "sleep";
     if (input.idleFor > this.playtailAt) return "playtail";
     if (input.idleFor > this.sitAt) return "sit";

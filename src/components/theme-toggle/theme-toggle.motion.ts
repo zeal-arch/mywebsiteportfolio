@@ -8,32 +8,12 @@ import type { Variants, Transition } from 'framer-motion'
 
 const EASING = {
   premium: [0.22, 1, 0.36, 1] as const,
-  soft:    [0.33, 1, 0.68, 1] as const,
-  press:   [0.2,  0, 0,    1] as const,
-  twinkle: [0.45, 0, 0.55, 1] as const,
 }
 
 // ─── Shared transitions ───────────────────────────────────────────────────────
 
 
-const tapTransition:   Transition = { ease: EASING.press, duration: 0.1 }
 const themeTransition: Transition = { ease: EASING.premium, duration: 0.9 }
-
-// ─── Button / Wrapper ─────────────────────────────────────────────────────────
-
-export const buttonVariants: Variants = {
-  idle:  { scale: 1 },
-  tap:   { scale: 0.98, transition: tapTransition },
-}
-
-// ─── Cloud Shell ─────────────────────────────────────────────────────────────
-
-export const shellVariants: Variants = {
-  idle:  { y: 0 },
-  tap:   { y: 1,  transition: tapTransition },
-}
-
-
 
 // ─── Sky ─────────────────────────────────────────────────────────────────────
 // The sky rect opacity stays at 1; colors are handled by swapping two
@@ -41,13 +21,11 @@ export const shellVariants: Variants = {
 
 export const skyDayVariants: Variants = {
   day:    { opacity: 1, transition: { ...themeTransition, delay: 0.04 } },
-  sunset: { opacity: 0.5 },
   night:  { opacity: 0, transition: { ...themeTransition, delay: 0.04 } },
 }
 
 export const skyNightVariants: Variants = {
   day:    { opacity: 0, transition: { ...themeTransition, delay: 0.04 } },
-  sunset: { opacity: 0.5 },
   night:  { opacity: 1, transition: { ...themeTransition, delay: 0.04 } },
 }
 
@@ -55,7 +33,6 @@ export const skyNightVariants: Variants = {
 
 export const sunVariants: Variants = {
   day:    { x: 0,  y: 0,  opacity: 1,    scale: 1,    transition: { ...themeTransition, delay: 0.46 } },
-  sunset: { x: 24, y: 34, opacity: 0.85, scale: 1.04, transition: themeTransition },
   night:  { x: 70, y: 86, opacity: 0,    scale: 0.92, transition: { ...themeTransition, delay: 0.12 } },
 }
 
@@ -63,7 +40,6 @@ export const sunVariants: Variants = {
 
 export const moonVariants: Variants = {
   day:    { y: 70, opacity: 0,    scale: 0.92, transition: { ...themeTransition, delay: 0.18 } },
-  sunset: { y: 34, opacity: 0.35, scale: 0.96, transition: themeTransition },
   night:  { y: 0,  opacity: 1,    scale: 1,    transition: { ...themeTransition, delay: 0.36 } },
 }
 
@@ -71,7 +47,6 @@ export const moonVariants: Variants = {
 
 export const starsVariants: Variants = {
   day:   { opacity: 0, transition: { ...themeTransition, delay: 0.08 } },
-  sunset:{ opacity: 0 },
   night: { opacity: 1, transition: { ...themeTransition, delay: 0.62 } },
 }
 
@@ -79,7 +54,6 @@ export const starsVariants: Variants = {
 
 export const birdsVariants: Variants = {
   day:   { opacity: 0.75, x: 0, transition: { ...themeTransition, delay: 0.65 } },
-  sunset:{ opacity: 0.3,  x: 4 },
   night: { opacity: 0,    x: 8, transition: { ...themeTransition, delay: 0.08 } },
 }
 
@@ -87,24 +61,24 @@ export const birdsVariants: Variants = {
 
 export const particlesDayVariants: Variants = {
   day:   { opacity: 1, transition: themeTransition },
-  sunset:{ opacity: 0.5 },
   night: { opacity: 0, transition: themeTransition },
 }
 
 export const particlesNightVariants: Variants = {
   day:   { opacity: 0, transition: themeTransition },
-  sunset:{ opacity: 0.3 },
   night: { opacity: 1, transition: { ...themeTransition, delay: 0.62 } },
 }
 
 // ─── Shooting Star ───────────────────────────────────────────────────────────
+// Keyed by the visual state: hidden by day, one streak across the sky when the theme turns to night.
+// (Keyed by names the element is never animated to, the streak used to sit on the sky permanently.)
 
 export const shootingStarVariants: Variants = {
-  idle: { opacity: 0, x: 0,   y: 0 },
-  pass: {
+  day: { opacity: 0, x: 0, y: 0 },
+  night: {
     opacity: [0, 1, 1, 0],
-    x: [-40, 0,  80],
-    y: [ 20, 0, -18],
+    x: [-40, 0, 40, 80],
+    y: [20, 0, -9, -18],
     transition: {
       duration: 0.55,
       ease: EASING.premium,
@@ -114,22 +88,14 @@ export const shootingStarVariants: Variants = {
   },
 }
 
-// ─── Front Clouds ────────────────────────────────────────────────────────────
-
-export const frontCloudVariants: Variants = {
-  idle:  { x: 0 },
-}
-
 // ─── Shell fill cross-fade ────────────────────────────────────────────────────
 
 export const shellDayVariants: Variants = {
   day:    { opacity: 1, transition: { ...themeTransition, delay: 0.04 } },
-  sunset: { opacity: 0.5 },
   night:  { opacity: 0, transition: { ...themeTransition, delay: 0.04 } },
 }
 
 export const shellNightVariants: Variants = {
   day:    { opacity: 0, transition: { ...themeTransition, delay: 0.04 } },
-  sunset: { opacity: 0.5 },
   night:  { opacity: 1, transition: { ...themeTransition, delay: 0.04 } },
 }

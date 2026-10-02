@@ -67,8 +67,6 @@ function referencedClips(animDir) {
   const srcDir = path.resolve('src/components/mascot');
   const source = fs.readdirSync(srcDir).map((f) => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('\n');
   const names = new Set([...source.matchAll(/["'`]([A-Za-z0-9_-]+)["'`]/g)].map((m) => m[1]));
-  // WalkingCat builds these four from a template: `CAT_LookAt${Dir}`
-  ['Up', 'Down', 'Left', 'Right'].forEach((d) => names.add(`CAT_LookAt${d}`));
   return [...names].filter((n) => fs.existsSync(path.join(animDir, `${n}.glb`))).map((n) => `${n}.glb`);
 }
 

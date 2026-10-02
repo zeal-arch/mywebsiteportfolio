@@ -35,7 +35,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
         id={IDS.birds}
         variants={birdsVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'transform, opacity' }}
       >
         <g fill="none" stroke="#EEF6FB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.72">
@@ -53,7 +53,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
         id={`${IDS.particles}-day`}
         variants={particlesDayVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'opacity' }}
       >
         <g id="theme-particles-day" fill="#FFFFFF" opacity={0.42} transform="translate(0, 30)">
@@ -105,7 +105,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
         id={`${IDS.particles}-night`}
         variants={particlesNightVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'opacity' }}
       >
         <g id="theme-particles-night" fill="#faf2e0" opacity={0.95} transform="translate(0, 30)">
@@ -192,7 +192,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
         id={IDS.stars}
         variants={starsVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'opacity' }}
       >
         {/* Small Stars */}
@@ -255,7 +255,7 @@ export function AtmosphereLayer({ visualState }: LayerProps) {
         id={IDS.shootingStar}
         variants={shootingStarVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'transform, opacity' }}
       >
         <defs>

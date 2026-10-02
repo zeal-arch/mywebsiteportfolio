@@ -7,7 +7,7 @@ import type { LayerProps } from '../theme-toggle.types'
 
 export function SkyLayer({ visualState }: LayerProps) {
   return (
-    <g id={IDS.sky} clipPath={`url(#${IDS.cloudClip})`}>
+    <g id={IDS.sky}>
       <defs>
         <linearGradient id="theme-sky-day" x1="300" y1="24" x2="300" y2="320" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#4C7295"/>
@@ -51,7 +51,7 @@ export function SkyLayer({ visualState }: LayerProps) {
         id="theme-sky-day-group"
         variants={skyDayVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'opacity' }}
       >
         <rect width="600" height="360" fill="url(#theme-sky-day)" />
@@ -68,7 +68,7 @@ export function SkyLayer({ visualState }: LayerProps) {
         id="theme-sky-night-group"
         variants={skyNightVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'opacity' }}
       >
         <rect width="600" height="360" fill="url(#theme-sky-night)" />

@@ -7,11 +7,18 @@ export const metadata: Metadata = {
   title: "Projects",
   description:
     "Selected projects by Zealous Sebastian — Vortex, ASCII Studio Editor, and more.",
+  alternates: { canonical: "/projects" },
   openGraph: {
-    title: "Projects · Zealous Sebastian",
+    type: "website",
+    siteName: "Zealous Sebastian",
+    locale: "en_US",
+    title: "Projects · ZEAL",
     description:
       "Selected projects by Zealous Sebastian — Vortex, ASCII Studio Editor, and more.",
     url: "/projects",
+    images: [
+      { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Zealous Sebastian, AI Engineer / Full Stack Development" },
+    ],
   },
 };
 
@@ -83,6 +90,7 @@ export default function ProjectsPage() {
                     {project.title}
                   </h2>
                   <svg
+                    aria-hidden="true"
                     className="w-4 h-4 text-foreground/40 group-hover:text-(--primary-blue) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
                     fill="none"
                     viewBox="0 0 24 24"

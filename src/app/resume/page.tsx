@@ -7,11 +7,18 @@ export const metadata: Metadata = {
   title: "Resume",
   description:
     "Resume of Zealous Sebastian — M.Sc. Computer Science graduate and full-stack developer.",
+  alternates: { canonical: "/resume" },
   openGraph: {
-    title: "Resume · Zealous Sebastian",
+    type: "website",
+    siteName: "Zealous Sebastian",
+    locale: "en_US",
+    title: "Resume · ZEAL",
     description:
       "Resume of Zealous Sebastian — M.Sc. Computer Science graduate and full-stack developer.",
     url: "/resume",
+    images: [
+      { url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Zealous Sebastian, AI Engineer / Full Stack Development" },
+    ],
   },
 };
 
@@ -26,8 +33,8 @@ export default function ResumePage() {
             <h1 className="font-heading font-semibold text-2xl md:text-3xl text-(--primary-blue) tracking-tight uppercase">
               Zealous Sebastian
             </h1>
-            <p className="text-foreground/70 text-sm font-normal mt-1">
-              Full-Stack AI Software Engineer & M.Sc. Computer Science Candidate
+            <p className="text-foreground/90 dark:text-foreground/70 text-sm font-normal mt-1">
+              Full-Stack AI Software Engineer & M.Sc. Computer Science
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
@@ -55,7 +62,7 @@ export default function ResumePage() {
             <p className="text-foreground text-base sm:text-lg md:text-[18px] font-normal leading-[2.1] sm:leading-[2.3] tracking-tight">
               Full-stack AI software engineer and{" "}
               <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
-                M.Sc. Computer Science candidate
+                M.Sc. Computer Science graduate
               </span>{" "}
               building{" "}
               <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-black/6 dark:bg-white/10 text-foreground border border-black/8 dark:border-white/15 text-xs sm:text-sm font-normal align-middle mx-1 shadow-xs">
@@ -92,10 +99,10 @@ export default function ResumePage() {
                 <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">Freelance Full-Stack  Developer</h3>
-                  <span className="text-xs font-normal text-foreground/60">2024 – Present</span>
+                  <span className="text-xs font-normal text-foreground/85 dark:text-foreground/60">2024 – Present</span>
                 </div>
-                <h4 className="text-xs text-foreground/60 mb-2">Bengaluru, India</h4>
-                <ul className="text-foreground/75 text-[13px] font-normal leading-relaxed list-disc list-outside ml-4 space-y-1.5">
+                <h4 className="text-xs text-foreground/85 dark:text-foreground/60 mb-2">Bengaluru, India</h4>
+                <ul className="text-foreground/90 dark:text-foreground/75 text-[13px] font-normal leading-relaxed list-disc list-outside ml-4 space-y-1.5">
                   <li>Designed and delivered a real-time CRM platform for an overseas education consultancy, centralizing the entire student lifecycle (inquiry → application → loans → accommodation) into a unified Next.js + Supabase dashboard with live counselor collaboration via WebSockets and role-based access control.</li>
                   <li>Architected and shipped production-grade web tools (ASCII Studio Editor, Detector) with active deployments serving live users.</li>
                 </ul>
@@ -115,12 +122,12 @@ export default function ResumePage() {
                 <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">Detector</h3>
-                  <span className="text-xs font-normal text-foreground/60">JavaScript, ChromeExtensionAPI (MV3), HLS/M3U8</span>
+                  <span className="text-xs font-normal text-foreground/85 dark:text-foreground/60">JavaScript, ChromeExtensionAPI (MV3), HLS/M3U8</span>
                 </div>
                 <h4 className="text-xs mb-2">
                   <a href="https://github.com/zeal-arch/Detector" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">github.com/zeal-arch/Detector</a>
                 </h4>
-                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
+                <p className="text-foreground/90 dark:text-foreground/75 text-[13px] font-normal leading-relaxed">
                   Universal browser extension supporting media detection and downloads across 170+ websites with adaptive streaming capture (HLS/M3U8), quality selection, and real-time download progress tracking.
                 </p>
               </div>
@@ -129,12 +136,12 @@ export default function ResumePage() {
                 <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)/80" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">ASCII Studio Editor</h3>
-                  <span className="text-xs font-normal text-foreground/60">React, TypeScript, HTML5 Canvas API, Tailwind CSS</span>
+                  <span className="text-xs font-normal text-foreground/85 dark:text-foreground/60">React, TypeScript, HTML5 Canvas API, Tailwind CSS</span>
                 </div>
                 <h4 className="text-xs mb-2">
                   <a href="https://asciistudioedit.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:underline text-(--primary-blue)">asciistudioedit.vercel.app</a>
                 </h4>
-                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
+                <p className="text-foreground/90 dark:text-foreground/75 text-[13px] font-normal leading-relaxed">
                   Real-time creative suite converting video files, images, and live camera feeds into customizable ASCII art using high-performance client-side Canvas pixel manipulation with live shader presets.
                 </p>
               </div>
@@ -143,10 +150,10 @@ export default function ResumePage() {
                 <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)/60" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">CRM Platform</h3>
-                  <span className="text-xs font-normal text-foreground/60">Next.js, Supabase, WebSockets, PostgreSQL, Zod, RBAC</span>
+                  <span className="text-xs font-normal text-foreground/85 dark:text-foreground/60">Next.js, Supabase, WebSockets, PostgreSQL, Zod, RBAC</span>
                 </div>
-                <h4 className="text-xs text-foreground/60 mb-2">Private / Client Project</h4>
-                <p className="text-foreground/75 text-[13px] font-normal leading-relaxed">
+                <h4 className="text-xs text-foreground/85 dark:text-foreground/60 mb-2">Private / Client Project</h4>
+                <p className="text-foreground/90 dark:text-foreground/75 text-[13px] font-normal leading-relaxed">
                   Comprehensive student lifecycle system featuring automated lead scoring, multi-user real-time collaboration, and granular RBAC to streamline agency recruitment operations.
                 </p>
               </div>
@@ -165,9 +172,9 @@ export default function ResumePage() {
                 <div className="absolute -left-1.25 top-1.5 w-2.5 h-2.5 rounded-full bg-(--primary-blue)" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-0.5">
                   <h3 className="text-sm sm:text-base font-semibold text-foreground">M.Sc. Computer Science</h3>
-                  <span className="text-xs font-normal text-foreground/60">Aug 2024 – July 2026</span>
+                  <span className="text-xs font-normal text-foreground/85 dark:text-foreground/60">Aug 2024 – July 2026</span>
                 </div>
-                <h4 className="text-xs text-foreground/60">Kristu Jayanti (Deemed to be University), Bengaluru</h4>
+                <h4 className="text-xs text-foreground/85 dark:text-foreground/60">Kristu Jayanti (Deemed to be University), Bengaluru</h4>
               </div>
             </div>
           </section>
@@ -233,12 +240,12 @@ export default function ResumePage() {
 
             <div className="flex flex-wrap gap-2.5 pl-1 pt-1">
               {[
-                { title: "Agentic Prompt Engineering", date: "August 2026" },
                 {
-                  title: "Microsoft Certified: Azure Fundamentals (AZ-900)",
-                  date: "February 2025",
+                  title: "Agentic Prompt Engineering",
+                  date: "August 2026",
                   url: "/badge323206612753158849130365751.pdf",
                 },
+                { title: "Microsoft Certified: Azure Fundamentals (AZ-900)", date: "February 2025" },
                 { title: "MICE — C & C++ Programming", date: "November 2019" },
               ].map((cert) => {
                 if (cert.url) {

@@ -25,7 +25,7 @@ export function ContactButton() {
         onPointerEnter={preload}
         onFocus={preload}
         onTouchStart={preload}
-        className="btn-secondary whitespace-nowrap cursor-pointer outline-none"
+        className="btn-secondary whitespace-nowrap cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-(--primary-blue) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg)"
       >
         LET&apos;S TALK <ArrowUpRight size={15} />
       </button>

@@ -7,7 +7,7 @@ import { ContactButton } from "./ContactButton";
 // hand-drawn underline and the contact button) are small client components.
 export default function HomePage() {
   return (
-    <div className="flex-1 flex flex-col w-full min-h-dvh md:h-dvh overflow-y-auto md:overflow-hidden select-none">
+    <div className="flex-1 flex flex-col w-full min-h-dvh md:h-dvh overflow-y-auto select-none">
       <main className="flex-1 flex items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-28 sm:pt-32 md:pt-0 pb-10 md:pb-0">
         <div className="flex flex-col items-start text-left">
           <h1

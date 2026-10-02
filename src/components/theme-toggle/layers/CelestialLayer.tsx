@@ -9,30 +9,7 @@ export function CelestialLayer({ visualState }: LayerProps) {
   return (
     <>
       <defs>
-        {/* == Sun Definitions =========================================== */}
-        <radialGradient
-          id="theme-sun-core-gradient"
-          cx="38%"
-          cy="32%"
-          r="68%"
-        >
-          <stop offset="0%" stopColor="#FFFCE7" />
-          <stop offset="40%" stopColor="#FFE18A" />
-          <stop offset="78%" stopColor="#FFD36A" />
-          <stop offset="100%" stopColor="#F4B648" />
-        </radialGradient>
-
-        <radialGradient
-          id="theme-sun-glow-gradient"
-          cx="50%"
-          cy="50%"
-          r="50%"
-        >
-          <stop offset="0%" stopColor="#FFF6D2" stopOpacity={0.95} />
-          <stop offset="45%" stopColor="#FFEAA7" stopOpacity={0.42} />
-          <stop offset="100%" stopColor="#FFEAA7" stopOpacity={0} />
-        </radialGradient>
-
+        {/* The sun gradients (theme-sun-core-gradient / theme-sun-glow-gradient) live in SvgDefs. */}
         <filter id="theme-sun-glow-filter-celestial" x="-40%" y="-40%" width="180%" height="180%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
@@ -42,17 +19,6 @@ export function CelestialLayer({ visualState }: LayerProps) {
         </filter>
 
         {/* == Moon Definitions =========================================== */}
-        <radialGradient
-          id="theme-moon-gradient-celestial"
-          cx="40%"
-          cy="30%"
-          r="70%"
-        >
-          <stop offset="0%" stopColor="#FFFDF6" />
-          <stop offset="45%" stopColor="#FFF1C9" />
-          <stop offset="100%" stopColor="#E9C76A" />
-        </radialGradient>
-
         <radialGradient
           id="theme-moon-glow-gradient-celestial"
           cx="50%"
@@ -74,7 +40,7 @@ export function CelestialLayer({ visualState }: LayerProps) {
         id={IDS.sun}
         variants={sunVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'transform, opacity' }}
       >
         <g id="theme-sun-shapes" transform="translate(206, 136)">
@@ -128,7 +94,7 @@ export function CelestialLayer({ visualState }: LayerProps) {
         id={IDS.moon}
         variants={moonVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'transform, opacity' }}
       >
         <g id="theme-moon-shapes" transform="translate(190, 140)">

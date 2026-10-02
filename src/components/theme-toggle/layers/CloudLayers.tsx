@@ -2,7 +2,6 @@
 
 import { m } from 'framer-motion'
 import { IDS } from '../theme-toggle.constants'
-import { frontCloudVariants } from '../theme-toggle.motion'
 import type { LayerProps, AmbientLayerProps } from '../theme-toggle.types'
 
 const AMBIENT_DRIFT = {
@@ -13,7 +12,6 @@ const AMBIENT_DRIFT = {
 // Animate CSS filters to tint the static white PNG clouds into dark blue nighttime clouds
 const cloudTintVariants = {
   day: { filter: 'brightness(1) sepia(0) hue-rotate(0deg) saturate(1)', transition: { duration: 0.9 } },
-  sunset: { filter: 'brightness(0.8) sepia(0.3) hue-rotate(-10deg) saturate(1.2)', transition: { duration: 0.9 } },
   night: { filter: 'brightness(0.4) sepia(0.4) hue-rotate(180deg) saturate(3)', transition: { duration: 0.9 } },
 }
 
@@ -43,7 +41,7 @@ export function FloatingCloudsLayer({ disableAmbientMotion, visualState }: Ambie
       <m.g
         variants={cloudTintVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'filter' }}
       >
         <m.g opacity={0.86} animate={disableAmbientMotion ? {} : AMBIENT_DRIFT}>
@@ -91,22 +89,18 @@ export function FloatingCloudsLayer({ disableAmbientMotion, visualState }: Ambie
 
 export function FrontCloudsLayer({ visualState }: LayerProps) {
   return (
-    <m.g
-      id={IDS.frontClouds}
-      variants={frontCloudVariants}
-      initial="idle"
-    >
+    <g id={IDS.frontClouds}>
       <m.g
         variants={cloudTintVariants}
         animate={visualState}
-        initial="day"
+        initial={false}
         style={{ willChange: 'filter' }}
       >
         <g transform="translate(0, 41.11) scale(0.14245)">
           <image href="/theme-toggle/front-clouds-640.webp" x="0" y="700" width="4212" height="1328" />
         </g>
       </m.g>
-    </m.g>
+    </g>
   )
 }
 

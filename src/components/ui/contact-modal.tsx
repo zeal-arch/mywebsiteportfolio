@@ -21,15 +21,17 @@ const renderIcon = (icon: string) => {
 
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
+    if (!isOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
     };
-  }, [isOpen]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -49,10 +51,14 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ type: "spring", bounce: 0.3, duration: 0.6 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-modal-title"
             className="relative w-full max-w-md overflow-y-auto max-h-[calc(100dvh-2rem)] rounded-4xl bg-(--surface) p-6 sm:p-8 shadow-[0_24px_64px_rgba(62,115,155,0.15)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.4)] border border-(--primary-blue)/10"
           >
             <button
               onClick={onClose}
+              autoFocus
               className="absolute right-4 top-4 sm:right-6 sm:top-6 p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-(--primary-blue)"
               aria-label="Close modal"
             >
@@ -61,7 +67,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
 
             <div className="flex flex-col gap-4 sm:gap-6 mt-2 sm:mt-0">
               <div>
-                <h2 className="font-heading font-semibold text-2xl sm:text-3xl text-(--primary-blue) mb-2 tracking-tight">
+                <h2 id="contact-modal-title" className="font-heading font-semibold text-2xl sm:text-3xl text-(--primary-blue) mb-2 tracking-tight">
                   Let&apos;s talk!
                 </h2>
                 <p className="text-foreground/80 text-sm sm:text-[15px] leading-relaxed">
@@ -81,7 +87,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                     <div className="p-2 rounded-full bg-white dark:bg-black/20 shadow-sm group-hover:text-(--primary-blue) group-hover:shadow-md transition-all flex items-center justify-center shrink-0">
                       {renderIcon(link.icon)}
                     </div>
-                    <span className="text-sm sm:text-[15px] font-medium break-all">{link.label}</span>
+                    <span className="text-sm sm:text-[15px] font-medium break-all select-text">{link.label}</span>
                   </a>
                 ))}
               </div>

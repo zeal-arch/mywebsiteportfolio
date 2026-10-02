@@ -11,7 +11,7 @@
  * blend-weight management (avoids expensive mixer internal lookups).
  *
  * Contract:
- *  - Call `preload(mixer)` once on mount to kick off the 16-clip locomotion set.
+ *  - Call `preload(mixer)` once on mount to kick off the locomotion set.
  *  - Call `ensureClip(name, mixer)` any time the state machine wants a clip
  *    that may not be loaded yet. Returns the clip if available, null if still
  *    in-flight (caller falls back to idle that frame).
@@ -21,7 +21,7 @@
 import { useRef, useCallback } from "react";
 import { GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import type * as THREE from "three";
-import { PRELOAD_CLIPS, registerClip } from "./CatClips";
+import { PRELOAD_CLIPS } from "./CatClips";
 
 const BASE_PATH = "/cat/animations/";
 const RETRY_DELAY_MS = 15_000;
@@ -34,12 +34,19 @@ function isLocomotionLoopClip(name: string) {
   return isLoco && !isTurn && !isCine;
 }
 
+/** Clips whose authored sideways travel must not be played: the world position is driven by
+ *  CatFollow, and a clip that also drifts the root leaves the model offset when it ends, so it
+ *  visibly slides back as the clip blends out. CAT_JumpScared drifts the root ~0.87 units. */
+function isInPlaceClip(name: string) {
+  return name === "CAT_JumpScared";
+}
+
 function prepareClipForMascot(clip: THREE.AnimationClip, name: string) {
   clip.name = name;
 
-  // Only freeze horizontal travel on locomotion loop clips to play them in-place.
-  // Idles, turns, jumps, stretches, sits, and reactions MUST retain their authored root positions.
-  if (!isLocomotionLoopClip(name)) {
+  // Freeze horizontal travel on locomotion loops and the jump scare to play them in-place.
+  // Idles, turns, stretches, sits, and other reactions MUST retain their authored root positions.
+  if (!isLocomotionLoopClip(name) && !isInPlaceClip(name)) {
     return clip;
   }
 
@@ -140,7 +147,6 @@ export function useCatAnimationLoader(
           if (clip) {
             const preparedClip = prepareClipForMascot(clip, name);
             cache.current.set(name, preparedClip);
-            registerClip(name);
 
             const activeMixer = activeMixerRef.current;
             if (activeMixer) registerAction(name, preparedClip, activeMixer);

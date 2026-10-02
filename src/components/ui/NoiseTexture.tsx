@@ -277,6 +277,12 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
       const previous = urlsRef.current[key];
       urlsRef.current[key] = url;
       setTiles((prev) => ({ ...prev, [key]: { url, edge } }));
+      // Other grain-made elements (the cat beacon) reuse this exact mask through CSS variables,
+      // so they are made of the same grains as the background.
+      if (key === "amoeba") {
+        root.style.setProperty("--grain-mask-url", `url(${url})`);
+        root.style.setProperty("--grain-mask-size", `${(edge * grainSize) / dpr}px`);
+      }
       if (previous) window.setTimeout(() => URL.revokeObjectURL(previous), 2000);
     };
 
@@ -308,7 +314,7 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
       observer.disconnect();
       cancels.forEach((cancel) => cancel());
     };
-  }, [intensity, grainEdge, maskEdge]);
+  }, [intensity, grainEdge, maskEdge, grainSize, dpr]);
 
   // A tile's CSS size: its texels at `grainSize` device pixels each (a whole number of CSS pixels
   // by construction, see tileEdge). One texel = one device pixel at grainSize 1.

@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -10,24 +8,8 @@
   --primary-blue: #3e739b;
   --body: #50565D;
   --muted: oklch(0.97 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
 }
 
 .dark {
@@ -36,22 +18,7 @@
   --primary-blue: #b3c2cb;
   --body: #b3c2cb;
   --muted: oklch(0.269 0 0);
-  --background: oklch(0.145 0 0);
-  --foreground: #b3c2cb;
-  --card: oklch(0.205 0 0);
-  --card-foreground: #b3c2cb;
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: #b3c2cb;
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: #b3c2cb;
-  --muted-foreground: #b3c2cb;
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: #b3c2cb;
-  --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
 }
 
@@ -60,23 +27,8 @@
   --color-foreground: var(--body);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", var(--font-inter), system-ui, sans-serif;
   --font-heading: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
   --color-ring: var(--ring);
-  --color-input: var(--input);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
 }
 
 *,
@@ -86,7 +38,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -244,6 +195,156 @@ h6 {
   .amoeba-layer,
   .amoeba-lobe {
     animation: none;
+  }
+}
+
+/* ── Cat beacon (WalkingCat.tsx) ──────────────────────────────────────────
+   A glowing blob of grain in a bottom corner that calls the cat when clicked. It is made like the
+   background amoebae: soft blue discs seen through the static grain mask that NoiseTexture
+   publishes as --grain-mask-url / --grain-mask-size. It only exists on screen for a few seconds at
+   a time. (Before the mask exists the discs are simply smooth, which is fine for a second.)   */
+:root {
+  --beacon-rgb: 44, 142, 176;
+  --beacon-core-rgb: 150, 214, 240;
+}
+.dark {
+  --beacon-rgb: 96, 158, 214;
+  --beacon-core-rgb: 176, 212, 240;
+}
+.cat-beacon {
+  position: absolute;
+  bottom: 6px;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px; /* the hit area is the circle, not the square */
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: cat-beacon-in 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cat-beacon--left {
+  left: 3vw;
+}
+.cat-beacon--right {
+  right: 3vw;
+}
+.cat-beacon > span {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+/* Soft ungrained haze under everything: the "glow". */
+.cat-beacon__halo {
+  inset: -8px;
+  background: radial-gradient(closest-side, rgba(var(--beacon-rgb), 0.3), rgba(var(--beacon-rgb), 0.1) 55%, transparent);
+  filter: blur(6px);
+  animation: cat-beacon-breathe 3.4s ease-in-out infinite alternate;
+}
+/* Every grain-made layer shares the background's mask. The second copy of a layer uses a shifted
+   mask so its grains fill the gaps of the first: together they are denser than one layer. */
+.cat-beacon__aura,
+.cat-beacon__disc,
+.cat-beacon__core,
+.cat-beacon__ripple {
+  -webkit-mask-image: var(--grain-mask-url, linear-gradient(#000, #000));
+  mask-image: var(--grain-mask-url, linear-gradient(#000, #000));
+  -webkit-mask-size: var(--grain-mask-size, 512px) var(--grain-mask-size, 512px);
+  mask-size: var(--grain-mask-size, 512px) var(--grain-mask-size, 512px);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+.cat-beacon__disc--b,
+.cat-beacon__core--b {
+  -webkit-mask-position: 173px 91px;
+  mask-position: 173px 91px;
+}
+/* The glow itself is grain too: a wide, faint aura of speckles around the body that breathes. */
+.cat-beacon__aura {
+  inset: -17px;
+  -webkit-mask-position: 61px 143px;
+  mask-position: 61px 143px;
+  background: radial-gradient(closest-side, rgba(var(--beacon-rgb), 0.7) 0%, rgba(var(--beacon-rgb), 0.35) 50%, rgba(var(--beacon-rgb), 0) 100%);
+  animation: cat-beacon-aura 5.2s ease-in-out infinite alternate;
+}
+/* The body: a disc that stretches and turns like the amoeba lobes. */
+.cat-beacon__disc {
+  inset: 6px;
+  background: radial-gradient(closest-side, rgba(var(--beacon-rgb), 1) 0%, rgba(var(--beacon-rgb), 0.85) 45%, rgba(var(--beacon-rgb), 0) 100%);
+  animation: cat-beacon-wobble 4.6s ease-in-out infinite alternate;
+}
+.cat-beacon__disc--b {
+  animation-duration: 5.8s;
+  animation-direction: alternate-reverse;
+}
+/* A brighter, smaller centre. */
+.cat-beacon__core {
+  inset: 21px;
+  background: radial-gradient(closest-side, rgba(var(--beacon-core-rgb), 1) 0%, rgba(var(--beacon-core-rgb), 0.7) 55%, rgba(var(--beacon-core-rgb), 0) 100%);
+  animation: cat-beacon-pulse 2.2s ease-in-out infinite alternate;
+}
+/* A ring of grain that spreads outwards and fades, again and again: "look here". */
+.cat-beacon__ripple {
+  inset: 12px;
+  background: radial-gradient(closest-side, transparent 55%, rgba(var(--beacon-rgb), 0.95) 82%, transparent 100%);
+  animation: cat-beacon-ripple 2.6s ease-out infinite;
+}
+.cat-beacon:focus-visible {
+  outline: 2px solid rgb(var(--beacon-rgb));
+  outline-offset: 2px;
+}
+/* On click the blob bursts apart into its grains. */
+.cat-beacon--pop .cat-beacon__disc,
+.cat-beacon--pop .cat-beacon__core {
+  animation: cat-beacon-burst 0.6s ease-out forwards;
+}
+.cat-beacon--pop .cat-beacon__ripple,
+.cat-beacon--pop .cat-beacon__halo {
+  animation: none;
+  opacity: 0;
+}
+/* The blob condenses out of a wide, faint cloud of grain. */
+@keyframes cat-beacon-in {
+  from { opacity: 0; transform: scale(2.1); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes cat-beacon-aura {
+  from { opacity: 0.45; transform: scale(0.88) rotate(0deg); }
+  to   { opacity: 0.95; transform: scale(1.1) rotate(40deg); }
+}
+@keyframes cat-beacon-breathe {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to   { opacity: 1;    transform: scale(1.08); }
+}
+@keyframes cat-beacon-wobble {
+  0%   { transform: scale(1, 1) rotate(0deg); }
+  40%  { transform: scale(1.14, 0.88) rotate(35deg); }
+  75%  { transform: scale(0.9, 1.12) rotate(80deg); }
+  100% { transform: scale(1.08, 0.94) rotate(130deg); }
+}
+@keyframes cat-beacon-pulse {
+  from { transform: scale(0.85); opacity: 0.8; }
+  to   { transform: scale(1.12); opacity: 1; }
+}
+@keyframes cat-beacon-ripple {
+  0%   { transform: scale(0.55); opacity: 0.95; }
+  100% { transform: scale(1.5);  opacity: 0; }
+}
+@keyframes cat-beacon-burst {
+  0%   { transform: scale(1);   opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-beacon,
+  .cat-beacon > span,
+  .cat-beacon--pop .cat-beacon__disc,
+  .cat-beacon--pop .cat-beacon__core {
+    animation: none;
+  }
+  .cat-beacon__ripple {
+    display: none;
   }
 }
 

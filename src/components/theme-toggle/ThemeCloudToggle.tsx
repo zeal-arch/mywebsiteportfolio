@@ -7,17 +7,14 @@
 import { useState, useEffect, useRef } from 'react'
 import ReactDOM from 'react-dom'
 import { useTheme } from 'next-themes'
-import { LazyMotion, domAnimation, m, useReducedMotion } from 'framer-motion'
-import { buttonVariants } from './theme-toggle.motion'
-import { SIZES } from './theme-toggle.constants'
+import { LazyMotion, domAnimation, useReducedMotion } from 'framer-motion'
+import { TOGGLE_SIZE } from './theme-toggle.constants'
 import { CloudToggleSvg } from './CloudToggleSvg'
 import type { ThemeCloudToggleProps, VisualState } from './theme-toggle.types'
 
 export function ThemeCloudToggle({
-  size = 'default',
   className = '',
   disableAmbientMotion = false,
-  onThemeToggle,
 }: ThemeCloudToggleProps) {
   const { resolvedTheme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -30,8 +27,7 @@ export function ThemeCloudToggle({
 
   const isDark = resolvedTheme === 'dark'
 
-  // Dimensions based on selected size
-  const dimensions = SIZES[size] || SIZES.default
+  const dimensions = TOGGLE_SIZE
 
   // Neutral state before mount defaults to 'day' to match static rendering.
   // Once mounted, it correctly aligns with next-themes' resolvedTheme.
@@ -51,23 +47,18 @@ export function ThemeCloudToggle({
   }
 
   const handleToggle = () => {
-    const nextTheme = isDark ? 'light' : 'dark'
-    setTheme(nextTheme)
-    if (onThemeToggle) {
-      onThemeToggle(nextTheme)
-    }
+    setTheme(isDark ? 'light' : 'dark')
   }
 
   return (
     <LazyMotion features={domAnimation} strict>
-    <m.button
+    <button
       type="button"
       id="theme-cloud-toggle-btn"
-      aria-pressed={mounted ? isDark : undefined}
-      aria-label={mounted && isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       onClick={handleToggle}
-      variants={buttonVariants}
-      initial="idle"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
       style={{
         width: dimensions.width,
         height: dimensions.height,
@@ -77,18 +68,20 @@ export function ThemeCloudToggle({
         cursor: 'pointer',
         outline: 'none',
         WebkitTapHighlightColor: 'transparent',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        touchAction: 'manipulation',
       }}
       className={`focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-[60px] select-none ${className}`}
     >
       <ClosedShadowRoot>
         <CloudToggleSvg
           visualState={visualState}
-          size={size}
           disableAmbientMotion={disableAmbientMotion}
           isReducedMotion={isReducedMotion}
         />
       </ClosedShadowRoot>
-    </m.button>
+    </button>
     </LazyMotion>
   )
 }

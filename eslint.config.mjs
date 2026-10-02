@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Scratch copies used to test production builds
+    ".claudecode/**",
   ]),
 ]);
 

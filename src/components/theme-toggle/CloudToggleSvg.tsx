@@ -33,7 +33,7 @@ export function CloudToggleSvg({
       focusable="false"
       width="100%"
       height="100%"
-      style={{ display: 'block', overflow: 'visible' }}
+      style={{ display: 'block', overflow: 'visible', userSelect: 'none', WebkitUserSelect: 'none', pointerEvents: 'none' }}
     >
       {/* ── Defs: clip, mask, gradients, filters ─────────────────── */}
       <SvgDefs />

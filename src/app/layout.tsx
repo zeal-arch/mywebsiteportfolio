@@ -23,8 +23,8 @@ const SITE_URL = "https://www.zealoussebastian.me";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Zealous Sebastian · Full-Stack Developer",
-    template: "%s · Zealous Sebastian",
+    default: "ZEAL",
+    template: "%s · ZEAL",
   },
   description: "Full-stack developer crafting clean, purposeful web experiences with Next.js, TypeScript, and modern UI.",
   keywords: [
@@ -40,21 +40,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Zealous Sebastian", url: SITE_URL }],
   creator: "Zealous Sebastian",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
-    title: "Zealous Sebastian · Full-Stack Developer",
+    title: "ZEAL",
     description: "Full-stack developer crafting clean, purposeful web experiences with Next.js, TypeScript, and modern UI.",
     type: "website",
     url: SITE_URL,
     siteName: "Zealous Sebastian",
     locale: "en_US",
   },
+  // title / description fall back to each page's openGraph values; the image comes from
+  // src/app/twitter-image.png
   twitter: {
     card: "summary_large_image",
-    title: "Zealous Sebastian · Full-Stack Developer",
-    description: "Full-stack developer crafting clean, purposeful web experiences with Next.js, TypeScript, and modern UI.",
   },
   robots: {
     index: true,
@@ -110,8 +107,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fef6e8" },
-    { media: "(prefers-color-scheme: dark)",  color: "#1d1d1f" },
+    { media: "(prefers-color-scheme: light)", color: "#faf4e9" },
+    { media: "(prefers-color-scheme: dark)",  color: "#101010" },
   ],
 };
 

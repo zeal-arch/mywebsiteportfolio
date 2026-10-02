@@ -80,8 +80,6 @@ export function applyProceduralMotion(input: ProceduralInput) {
     state === "sleep"    ? 0.85 :
     input.blink          ? 0.72 :
     state === "sit"      ? 0.30 :
-    state === "stalk"    ? 0.18 :
-    state === "pounce"   ? 0.22 :
     state === "groom"    ? 0.45 : // relaxed half-close
     state === "frot"     ? 0.35 : // bliss squint
     0;
@@ -90,7 +88,7 @@ export function applyProceduralMotion(input: ProceduralInput) {
   // ── JAW CHATTER ──────────────────────────────────────────────────────────
   // Cats chatter/chirp at unreachable prey (cursor high = bird)
   const isChattering =
-    (state === "curious" || state === "stalk" || state === "idle") &&
+    (state === "curious" || state === "idle") &&
     lookY > 0.35;
   if (isChattering) {
     rotate(rig.jaw, Math.max(0, Math.sin(time * 28)) * 0.16 * w);
@@ -108,15 +106,12 @@ export function applyProceduralMotion(input: ProceduralInput) {
   rig.ears.forEach((ear, i) => {
     const side = i === 0 ? 1 : -1;
 
-    if (state === "pounce") {
-      // Locked forward hyper-focus
-      rotate(ear, 0, 0, side * -0.28 * w);
-    } else if (state === "run" || state === "shake") {
+    if (state === "run" || state === "startle") {
       // Airplane ears — flat back
       rotate(ear, 0, 0, side * 0.72 * w);
     } else if (state === "walk") {
       rotate(ear, 0, 0, side * -0.15 * w);
-    } else if (state === "stalk" || state === "curious") {
+    } else if (state === "curious") {
       const swivel = (i === 0 ? lookX : -lookX) * 0.10;
       rotate(ear, 0, swivel * w, side * -0.22 * w);
     } else if (state === "sleep" || state === "groom") {
@@ -157,7 +152,6 @@ export function applyProceduralMotion(input: ProceduralInput) {
     !isTurn &&
     state !== "sleep" &&
     state !== "groom" &&
-    state !== "shake" &&
     state !== "frot" &&
     state !== "screenscratch" &&
     state !== "scratch";

@@ -1,31 +1,32 @@
 "use client";
 
 /**
- * WalkingCat.tsx — Bottom-bar mascot entry point (v3: Stray cat, 337 animations).
+ * WalkingCat.tsx — Bottom-bar mascot entry point (the Stray cat).
  *
  * Architecture:
- *  - Model loads from /cat/mascot.glb (no embedded animations — ~10 MB mesh only)
+ *  - Model loads from /cat/mascot.glb (no embedded animations: the mesh only)
  *  - Animations load on-demand from /cat/animations/<name>.glb via useCatAnimationLoader
- *  - Locomotion set (16 clips) preloads immediately; all others load lazily
+ *  - The locomotion set preloads immediately; all other clips load lazily
  *  - User interaction (mouse, keyboard, touch) feeds CatPersonality via useCatSensors
  *  - CatBehaviour + CatStateMachine resolve the current cat state each frame
  *  - pickClip() selects the correct animation for that state
- *  - CatProcedural adds bone-level micro-animation on top (ears, jaw, lids)
+ *  - CatProcedural adds bone-level micro-animation on top (ears, jaw, lids, head look-at)
+ *  - CatBeacon: a glowing blob of grain at a screen corner that calls the cat when clicked
  *
  * Modules:
  *  useCatAnimationLoader.ts — on-demand GLB loader with preload queue
- *  CatClips.ts              — clip name constants + pickClip() + pickJumpClip()
+ *  CatClips.ts              — clip name constants + pickClip()
  *  CatFollow.ts             — position/velocity physics
- *  CatBehaviour.ts          — AI state-decision tree
- *  CatStateMachine.ts       — state transition + blend-weight timer
- *  CatPersonality.ts        — archetypes, zoomies, aloofness, click events, etc.
+ *  CatBehaviour.ts          — state decision tree
+ *  CatStateMachine.ts       — current/previous state + phase
+ *  CatPersonality.ts        — archetypes, zoomies, aloofness, click events, edge behaviours, ...
  *  CatProcedural.ts         — procedural bone rotations
  *  CatRig.ts                — discovers named bones from the GLTF scene graph
  *  CatMaterials.ts          — Stray material tuning (glass cornea, fur alpha-clip)
- *  useCatSensors.ts         — mouse/scroll/click/keyboard/dblclick/contextmenu wiring
+ *  useCatSensors.ts         — mouse/scroll/click/keyboard/drag wiring
  */
 
-import React, { useRef, useEffect, useMemo } from "react";
+import React, { useRef, useEffect, useMemo, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -234,10 +235,11 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       machine.current.current,
       Math.abs(distance),
       catXNdc,
-      wall,
       highActivity,
       idleFor,
-      mouseIsHigh
+      mouseIsHigh,
+      follow.current.facing,
+      cursorX.current,
     );
 
     // Track frot side for procedural
@@ -288,16 +290,13 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     if (persona.perching) { loader.ensureClip("CAT_Perch_Idle", mixer); }
     if (persona.pushing) { loader.ensureClip("CAT_PushMiddleToLeft_R", mixer); }
     if (persona.scratching) { loader.ensureClip(C_SCRATCH_GENERIC, mixer); loader.ensureClip(C_SCRATCH_NECK, mixer); }
-    if (persona.shaking) { loader.ensureClip("CAT_SHAKE", mixer); }
     if (persona.meowing) { loader.ensureClip("CAT_MEOW", mixer); }
+    if (persona.startled) { loader.ensureClip("CAT_JumpScared", mixer); }
     // Preload sofa scratch clips when screen scratch gesture is detected
     if (persona.screenScratching) {
       loader.ensureClip(C_SCRATCH_SOFA_IN, mixer);
       loader.ensureClip(C_SCRATCH_SOFA_LOOP, mixer);
       loader.ensureClip(C_SCRATCH_SOFA_OUT, mixer);
-    }
-    if (persona.lookDir) {
-      loader.ensureClip(`CAT_LookAt${persona.lookDir.charAt(0).toUpperCase() + persona.lookDir.slice(1)}`, mixer);
     }
 
 
@@ -305,24 +304,21 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     // ── 8. State machine ──────────────────────────────────────────────────
     const desired = behaviour.current.choose({
       current: machine.current.current,
-      stateAge: machine.current.age(time),
-      idleFor: persona.aloof ? 999 : (mouseIsHigh ? Math.min(idleFor, 5.0) : idleFor),
+      idleFor: mouseIsHigh ? Math.min(idleFor, 5.0) : idleFor,
       distance: Math.abs(effectiveDistance),
       time,
-      lookY,
-      activityPulse: Math.min(1, activityPulse + persona.arousalBoost),
       playing: persona.playing,
       frotting: persona.frotting,
       perching: persona.perching,
       grooming: persona.grooming,
       pushing: persona.pushing,
       scratching: persona.scratching,
-      shaking: persona.shaking,
       meowing: persona.meowing,
-      lookDir: persona.lookDir,
       needsTurn,
       isTargetBehind,
       sprinting: persona.sprinting,
+      startled: persona.startled,
+      aloof: persona.aloof,
     });
 
     // If the behavior has decided to start a U-turn, we lock in the direction here.
@@ -350,7 +346,6 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       phaseDesired
     );
     const state = machine.current.current;
-    const stateAge = machine.current.age(time);
 
     // ── 9. Physics ────────────────────────────────────────────────────────
     const energyScale = (persona.startled || persona.zoomies)
@@ -364,7 +359,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
     if (freshStartle) follow.current.velocity = 0;
     prevStartled.current = persona.startled;
 
-    follow.current.update(d, effectiveTarget, physState, stateAge, lim);
+    follow.current.update(d, effectiveTarget, physState, lim);
     outer.position.x = follow.current.x;
     outer.position.y = camera.position.y - viewport.height / 2;
 
@@ -437,11 +432,8 @@ function CatModel({ refs }: { refs: SharedRefs }) {
       displayState,
       machine.current.phase,
       spd,
-      persona.zoomies,
       persona.startled,
-      persona.energy,
       persona.idleVariant,
-      persona.lookDir,
       turnDirRef.current
     );
 
@@ -494,8 +486,7 @@ function CatModel({ refs }: { refs: SharedRefs }) {
           clip.includes("Jump") ||
           clip.includes("Groom") ||
           clip.includes("Scratch") ||
-          clip.includes("MEOW") ||
-          clip.includes("SHAKE")) && !clip.includes("LOOP") && !clip.includes("Idle");
+          clip.includes("MEOW")) && !clip.includes("LOOP") && !clip.includes("Idle");
         if (isOneShot) {
           act.reset();
           act.setLoop(THREE.LoopOnce, 1);
@@ -603,6 +594,86 @@ function CatModel({ refs }: { refs: SharedRefs }) {
   );
 }
 
+// ── CatBeacon ─────────────────────────────────────────────────────────────────
+// A small glowing blob of grain in a bottom corner, like a game's "click here" hint: clicking it
+// calls the cat, which sprints over and meows. It is drawn through the same grain mask as the
+// background's blue amoebae (see NoiseTexture), so it looks like one of them condensing. It is NOT always there: it shows up 25 s after the page
+// opens, on the side away from the cat, stays 14 s, and comes back (90 s later, at most 3 times a
+// visit) only if it was ignored. Once someone has used it, it never shows again in that browser.
+const BEACON_KEY = "cat_beacon_used";
+const BEACON_FIRST_DELAY_MS = 25_000;
+const BEACON_VISIBLE_MS = 14_000;
+const BEACON_RETRY_MS = 90_000;
+const BEACON_MAX_SHOWS = 3;
+/** Where the cat is called to (NDC). The cat clamps this to its own screen limit. */
+const BEACON_TARGET_NDC = 0.9;
+
+function CatBeacon({ personality }: { personality: React.MutableRefObject<CatPersonality> }) {
+  const [side, setSide] = useState<"left" | "right" | null>(null);
+  const [popping, setPopping] = useState(false);
+  const doneRef = useRef(false);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(BEACON_KEY) === "1") return;
+    } catch { /* private mode: just behave as a first visit */ }
+
+    const pending = timers.current;
+    let shows = 0;
+    const later = (fn: () => void, ms: number) => pending.push(window.setTimeout(fn, ms));
+    const show = () => {
+      if (doneRef.current) return;
+      if (document.hidden) { later(show, 10_000); return; }
+      shows += 1;
+      setSide(personality.current.outputCatXNdc > 0 ? "left" : "right");
+      later(() => {
+        setSide(null);
+        if (!doneRef.current && shows < BEACON_MAX_SHOWS) later(show, BEACON_RETRY_MS);
+      }, BEACON_VISIBLE_MS);
+    };
+    later(show, BEACON_FIRST_DELAY_MS);
+    return () => { pending.forEach((id) => window.clearTimeout(id)); pending.length = 0; };
+  }, [personality]);
+
+  if (!side) return null;
+
+  const call = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    timers.current.forEach((id) => window.clearTimeout(id));
+    try { localStorage.setItem(BEACON_KEY, "1"); } catch { /* ignore */ }
+    personality.current.callTo(side === "left" ? -BEACON_TARGET_NDC : BEACON_TARGET_NDC);
+    setPopping(true);
+    window.setTimeout(() => setSide(null), 600);
+  };
+
+  // The beacon's own press must not reach the cat's window-level click / drag handlers
+  // (a click near the cat would startle it instead of calling it).
+  const keepToSelf = (e: React.SyntheticEvent) => e.stopPropagation();
+
+  return (
+    <button
+      type="button"
+      className={`cat-beacon cat-beacon--${side} ${popping ? "cat-beacon--pop" : ""}`}
+      aria-label="Call the cat"
+      title="Call the cat"
+      onClick={call}
+      onMouseDown={keepToSelf}
+      onPointerDown={keepToSelf}
+      onTouchStart={keepToSelf}
+    >
+      <span className="cat-beacon__halo" />
+      <span className="cat-beacon__aura" />
+      <span className="cat-beacon__ripple" />
+      <span className="cat-beacon__disc" />
+      <span className="cat-beacon__disc cat-beacon__disc--b" />
+      <span className="cat-beacon__core" />
+      <span className="cat-beacon__core cat-beacon__core--b" />
+    </button>
+  );
+}
+
 // ── BottomCatCanvas ────────────────────────────────────────────────────────────
 function BottomCatCanvas() {
   const personality = useRef(new CatPersonality());
@@ -614,6 +685,8 @@ function BottomCatCanvas() {
   }), []);
 
   return (
+    <>
+    <CatBeacon personality={personality} />
     <Canvas
       orthographic
       shadows={false}
@@ -631,6 +704,7 @@ function BottomCatCanvas() {
         <CatModel refs={sharedRefs} />
       </React.Suspense>
     </Canvas>
+    </>
   );
 }
 
