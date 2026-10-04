@@ -360,7 +360,7 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 select-none print:hidden ${className}`}
+      className={`pointer-events-none fixed inset-x-0 top-0 h-[100lvh] select-none print:hidden ${className}`}
     >
       {/* Light theme: the continuous blue wash, under the grain so the grain sits on top of it.
           `display: none` on dark, like the amoeba layers. */}
@@ -372,7 +372,7 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
       )}
       {/* Light theme: warm espresso specks on cream */}
       <div
-        className="absolute inset-0 opacity-100 transition-opacity duration-500 dark:opacity-0"
+        className="absolute inset-0 dark:hidden"
         style={layer("light")}
       />
       {/* Light theme: creamy blue that flows through the (fixed) grains like an amoeba.
@@ -381,7 +381,7 @@ export default function NoiseTexture({ className = "", intensity = 1, grainSize 
       {amoebaLayer("light", "dark:hidden", GRAIN_BLUE_STRENGTH)}
       {/* Dark theme: cool silver specks on charcoal */}
       <div
-        className="absolute inset-0 opacity-0 transition-opacity duration-500 dark:opacity-100"
+        className="absolute inset-0 hidden dark:block"
         style={layer("dark")}
       />
       {/* Dark theme: dim steel blue flowing through the silver grain */}

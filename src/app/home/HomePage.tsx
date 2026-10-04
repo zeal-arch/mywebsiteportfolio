@@ -8,7 +8,7 @@ import { ContactButton } from "./ContactButton";
 export default function HomePage() {
   return (
     <div className="flex-1 flex flex-col w-full min-h-dvh md:h-dvh overflow-y-auto select-none">
-      <main className="flex-1 flex items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-28 sm:pt-32 md:pt-0 pb-10 md:pb-0">
+      <main className="flex-1 flex items-start md:items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-24 sm:pt-28 md:pt-0 pb-10 md:pb-0">
         <div className="flex flex-col items-start text-left">
           <h1
             className="font-heading font-normal text-[clamp(32px,7.5vw,56px)] leading-[1.1] tracking-[-0.03em] text-(--primary-blue) mb-6 sm:mb-8 md:mb-10"
