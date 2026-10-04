@@ -7,11 +7,11 @@ import { ContactButton } from "./ContactButton";
 // hand-drawn underline and the contact button) are small client components.
 export default function HomePage() {
   return (
-    <div className="flex-1 flex flex-col w-full min-h-dvh md:h-dvh overflow-y-auto select-none">
-      <main className="flex-1 flex items-start md:items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-24 sm:pt-28 md:pt-0 pb-10 md:pb-0">
+    <div className="flex-1 flex flex-col w-full h-dvh overflow-hidden select-none">
+      <main className="flex-1 min-h-0 flex items-center px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto w-full pt-[clamp(4.5rem,11dvh,7rem)] md:pt-0">
         <div className="flex flex-col items-start text-left">
           <h1
-            className="font-heading font-normal text-[clamp(32px,7.5vw,56px)] leading-[1.1] tracking-[-0.03em] text-(--primary-blue) mb-6 sm:mb-8 md:mb-10"
+            className="font-heading font-normal text-[clamp(26px,min(7.5vw,5.4dvh),56px)] leading-[1.1] tracking-[-0.03em] text-(--primary-blue) mb-[clamp(0.75rem,3dvh,2.5rem)]"
             style={{ textShadow: "0px 4px 16px rgba(62, 115, 155, 0.15)" }}
           >
             Building software<br />
@@ -19,8 +19,8 @@ export default function HomePage() {
             as it works.
           </h1>
 
-          <div className="flex flex-col lg:flex-row lg:items-end gap-8 sm:gap-10 lg:gap-16">
-            <p className="text-base sm:text-base md:text-[17px] leading-[1.8] text-foreground max-w-162.5 m-0">
+          <div className="flex flex-col lg:flex-row lg:items-end gap-[clamp(1rem,3.5dvh,2.5rem)] lg:gap-16">
+            <p className="text-[clamp(14px,2.2dvh,16px)] md:text-[17px] leading-[1.7] md:leading-[1.8] text-foreground max-w-162.5 m-0">
               Hi, I&apos;m{" "}
               <span className="text-[17px] md:text-[19px] leading-[1.8] text-(--primary-blue) font-medium">
                 Zealous Sebastian
@@ -39,7 +39,7 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="w-full pb-8 sm:pb-12 md:pb-32 px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto flex flex-wrap justify-start gap-x-6 gap-y-3 relative z-20 shrink-0">
+      <footer className="w-full pb-[clamp(1rem,4dvh,2rem)] md:pb-32 px-5 sm:px-8 md:px-12 lg:px-24 max-w-7xl mx-auto flex flex-wrap justify-start gap-x-6 gap-y-3 relative z-20 shrink-0">
         <a
           href={SOCIAL_LINKS.github}
           target="_blank"

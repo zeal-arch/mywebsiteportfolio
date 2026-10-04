@@ -130,7 +130,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="relative isolate min-h-screen flex flex-col overflow-x-hidden">
+          <div className="relative isolate min-h-dvh flex flex-col overflow-x-hidden">
             <NoiseTexture className="z-[-1]" />
             <Navbar />
             {children}
